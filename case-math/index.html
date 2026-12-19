@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case math gym</title>
+<meta name="claude:search" content="A mental math training game for consulting case interviews. You work through 23 skills in five stages, from times tables and zeros to percentages, estimation and chained case math, answering timed questions on a calculator-style keypad while each skill's level rises from Learning to Automatic. It also has a 60-second sprint, a review queue of missed questions and a cheat sheet of fractions, zeros and percent shortcuts. White pages with hairline rules, square keys and IBM Plex type, like a consulting slide deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--layer:light-dark(#f4f4f4,#262626);--layer2:light-dark(#e0e0e0,#393939);--ink:light-dark(#161616,#f4f4f4);--soft:light-dark(#525252,#c6c6c6);--faint:light-dark(#6f6f6f,#a8a8a8);--rule:light-dark(#e0e0e0,#393939);--rule2:light-dark(#8d8d8d,#6f6f6f);--acc:light-dark(#0f62fe,#78a9ff);--acc2:light-dark(#0043ce,#a6c8ff);--accs:light-dark(#edf5ff,#001d6c);--red:light-dark(#da1e28,#ff8389);--reds:light-dark(#fff1f1,#2d0709);--on:light-dark(#fff,#161616);--shell:#161616;--sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
+h1,h2,h3{margin:0 0 .5rem;font-weight:600}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.1;font-weight:500;max-width:24ch}
+h2{font-size:22px;line-height:1.25}
+h3{font-size:17px;line-height:1.3}
+p{margin:0 0 .75rem}
+a{color:var(--acc);text-underline-offset:3px}
+code{font-family:var(--mono);overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left,0px))}
+@media(max-width:600px){.wrap{padding:0 16px}}
+.scroll{overflow-x:auto}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spread{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+
+/* Shell bar */
+claude-header,.bar{display:flex;align-items:stretch;height:48px;background:var(--shell);color:#f4f4f4;position:sticky;top:0;z-index:5;border-bottom:1px solid #393939;padding:0 max(16px,env(safe-area-inset-left,0px));--claude-color:#f4f4f4;--claude-background:transparent;--claude-radius:0;--claude-height:48px;--claude-font-family:var(--sans)}
+.brand{color:#f4f4f4;text-decoration:none;font-weight:600;font-size:15px;display:flex;align-items:center;padding-right:16px;border-right:1px solid #393939;flex:none}
+.bar nav{display:flex;flex:1;scrollbar-width:none}
+.bar nav a{color:#c6c6c6;text-decoration:none;padding:0 14px;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:6px;border-bottom:3px solid transparent;border-top:3px solid transparent;flex:none}
+.bar nav a:hover{background:#262626;color:#f4f4f4}
+.bar nav a[aria-current=page]{color:#f4f4f4;border-bottom-color:#4589ff;background:#262626}
+.bar nav a span:not(:empty){font:500 12px var(--mono);background:#da1e28;color:#fff;padding:0 5px}
+.sync{font-size:12px;color:#a8a8a8;display:flex;align-items:center;flex:none;padding-left:12px}
+@media(max-width:760px){.sync{display:none}}
+
+/* Buttons and controls: rectangular, Carbon style */
+button{font:500 15px var(--sans);background:var(--acc);color:var(--on);border:1px solid transparent;border-radius:0;padding:0 48px 0 16px;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left}
+button:hover{background:var(--acc2)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+button.ghost:hover{background:var(--ink);color:var(--bg)}
+button.danger{background:transparent;color:var(--red);border-color:var(--red)}
+button.danger:hover{background:var(--red);color:#fff}
+button.sm{min-height:44px;padding:0 16px;font-size:14px}
+button.link{background:none;border:0;color:var(--ink);padding:0;min-height:44px;font:500 16px var(--sans);text-align:left}
+button.link:hover{color:var(--acc);background:none;text-decoration:underline}
+button.pick{background:transparent;color:var(--ink);border:1px solid var(--rule2);min-height:44px;padding:0 14px;font:400 14px var(--sans);margin:0 -1px -1px 0}
+button.pick:hover{background:var(--layer)}
+button.pick[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);position:relative}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+
+/* Page heads: action titles, like a slide */
+.hero{padding:36px 0 40px;border-bottom:1px solid var(--rule)}
+.band{padding:32px 0}
+.band+.band{border-top:1px solid var(--rule)}
+.kicker{font-size:14px;color:var(--soft);margin-bottom:10px}
+.lead{font-size:17px;color:var(--soft);max-width:60ch}
+.two{display:grid;gap:40px;grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr);gap:28px}}
+.method{list-style:none;padding:0;margin:20px 0;border-top:1px solid var(--rule);counter-reset:m}
+.method li{counter-increment:m;display:grid;grid-template-columns:2em minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--rule)}
+.method li::before{content:counter(m);font:400 15px var(--mono);color:var(--acc)}
+.ex{border-left:3px solid var(--acc);background:var(--accs);padding:10px 14px;margin:0 0 20px}
+.ex b{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
+.ex code{font-size:16px}
+.panel{background:var(--layer);border-top:2px solid var(--ink);padding:22px 24px 8px}
+.sample{font:400 clamp(34px,5.4vw,56px)/1.1 var(--mono);margin:6px 0 2px;overflow-wrap:anywhere}
+.sample.w{font:500 clamp(20px,2.4vw,26px)/1.3 var(--sans)}
+.sample-a{font:400 clamp(22px,3vw,30px)/1.2 var(--mono);color:var(--acc);margin-bottom:20px}
+.pst{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--rule2)}
+.pst div{padding:12px 0;border-bottom:1px solid var(--rule)}
+.pst div:nth-child(odd){padding-right:12px;border-right:1px solid var(--rule)}
+.pst div:nth-child(even){padding-left:14px}
+.pst span{display:block;font-size:13px;color:var(--soft)}
+.pst b{font:400 20px/1.3 var(--mono);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pst small{font:400 13px var(--sans);color:var(--soft)}
+
+/* Key figures */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));border-top:1px solid var(--rule)}
+.stat{padding:14px 16px 4px;border-right:1px solid var(--rule)}
+.stat:first-child{padding-left:0}
+.stat:last-child{border-right:0}
+.stat b{display:block;font:400 32px/1.1 var(--mono)}
+.stat b.hot{color:var(--acc)}
+.stat b.warn{color:var(--red)}
+.stat span{color:var(--soft);font-size:14px}
+@media(max-width:520px){.stat{border-right:0;padding-left:0;border-bottom:1px solid var(--rule);padding-bottom:12px}}
+
+/* Path */
+.stage{margin-top:28px;border-top:2px solid var(--ink);padding-top:12px}
+.stage>p{max-width:72ch}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 11em 8em 4em 6.5em;gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.sk.hd{font-size:13px;color:var(--soft);padding:8px 0;border-bottom-color:var(--ink)}
+.sk.cur{box-shadow:inset 3px 0 0 var(--acc);padding-left:12px;background:var(--accs)}
+.sk .tm,.sk .ac{font:400 14px var(--mono)}
+.sk .tm small{color:var(--soft)}
+.lv{display:flex;align-items:center;gap:8px;font-size:14px}
+.meter{display:inline-flex;gap:2px;flex:none}
+.meter i{width:14px;height:8px;background:var(--layer2)}
+.meter i.on{background:var(--acc)}
+.meter.l4 i.on{background:var(--ink)}
+@media(max-width:700px){.sk{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0}.sk.hd{display:none}.sk .lv{grid-row:2}.sk .tm{grid-row:2;grid-column:2;text-align:right}.sk .ac{display:none}.sk>button.sm{grid-row:1;grid-column:2}}
+
+/* Play */
+.play{padding:20px 0 40px}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ptop b{font-weight:600}
+.dots{display:flex;gap:3px;margin:12px 0 22px}
+.dots i{flex:1;height:6px;background:var(--layer2)}
+.dots i.f{background:var(--acc)}
+.dots i.s{background:var(--rule2)}
+.dots i.x{background:var(--red)}
+.dots i.c{background:var(--ink)}
+.pg{display:grid;gap:32px;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:start}
+@media(max-width:900px){.pg{grid-template-columns:minmax(0,1fr);gap:18px}}
+.tag{font-size:13px;color:var(--soft);min-height:20px;margin:0}
+.q{font:400 clamp(40px,7vw,72px)/1.1 var(--mono);margin:4px 0 18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.q.q2{font-size:clamp(30px,4.4vw,48px)}
+.q.q3{font:500 clamp(21px,2.6vw,28px)/1.35 var(--sans);max-width:34ch}
+.tb{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.tbar{flex:1;height:4px;background:var(--layer2)}
+.tbar i{display:block;height:100%;width:0;background:var(--ink)}
+.tb.over .tbar i{background:var(--red)}
+.tb.over #tt{color:var(--red)}
+#tt,.clock{font:400 14px var(--mono);min-width:4.5em;text-align:right}
+.clock{font-size:32px;min-width:0}
+.ans{font:400 clamp(30px,5vw,44px)/1.2 var(--mono);background:var(--layer);border-bottom:2px solid var(--rule2);padding:10px 16px;min-height:1.75em;display:flex;align-items:center}
+.ans.ok{border-bottom-color:var(--acc);background:var(--accs)}
+.ans.no{border-bottom-color:var(--red);background:var(--reds)}
+.caret{display:inline-block;width:2px;height:1em;background:var(--ink);margin-left:3px;animation:blink 1s steps(1) infinite}
+.ans.ok .caret,.ans.no .caret{display:none}
+@keyframes blink{50%{opacity:0}}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+.fb{min-height:64px;margin-top:14px}
+.fb p{margin:0 0 6px}
+.fb .ok{color:var(--acc);font-weight:600}
+.fb .no{color:var(--red);font-weight:600}
+.fb .slow{font-weight:600}
+.how{font:400 15px/1.45 var(--mono);border-left:3px solid var(--rule2);padding:6px 12px;background:var(--layer);margin:6px 0 10px}
+.fb .no~.how{border-left-color:var(--red)}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule2);border:1px solid var(--rule2)}
+.pad button{min-height:58px;padding:0;justify-content:center;background:var(--bg);color:var(--ink);border:0;font:400 24px var(--mono);touch-action:manipulation;text-align:center}
+.pad button:hover{background:var(--layer)}
+.pad button:active,.pad button.hit{background:var(--layer2)}
+.pad .u{color:var(--acc);font-weight:500}
+.pad .sk2{font:400 15px var(--sans);color:var(--soft)}
+.pad .ent{grid-column:span 3;background:var(--acc);color:var(--on);font:500 17px var(--sans)}
+.pad .ent:hover,.pad .ent.hit{background:var(--acc2)}
+.kb{font-size:13px;color:var(--faint);margin:10px 0 0}
+@media(max-width:900px){.kb{display:none}.pad button{min-height:54px}}
+@media(hover:none){.kb{display:none}}
+
+/* Tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13px;border-bottom:1px solid var(--ink)}
+td.m{font-family:var(--mono);font-size:15px}
+td .how{font-size:14px;margin:6px 0 0}
+td.r-f{color:var(--acc);font-weight:600}
+td.r-x{color:var(--red);font-weight:600}
+
+/* Bars */
+.bars{border-top:1px solid var(--rule)}
+.br{display:grid;grid-template-columns:13em minmax(0,1fr) 3em;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.br b{font:400 15px var(--mono);text-align:right}
+.br .tr{height:14px}
+.br .fl{height:100%;background:var(--acc)}
+@media(max-width:560px){.br{grid-template-columns:8.5em minmax(0,1fr) 2.5em;font-size:14px}}
+.picks{display:flex;flex-wrap:wrap;margin:16px 0 24px;padding:0 1px 1px 0}
+
+/* Cheat sheet */
+.grid{display:grid;gap:0 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.sec{border-top:2px solid var(--ink);padding:14px 0 28px}
+.fr{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.fr div{padding:8px 10px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.fr span{display:block;font-size:14px;color:var(--soft)}
+.fr b{font:400 18px var(--mono)}
+.rl{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.rl li{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.rl li b{font-weight:600}
+.rl li code{display:block;font-size:14px;color:var(--soft)}
+.rl.m li{grid-template-columns:6em minmax(0,1fr)}
+.rl.m li b{font:400 15px var(--mono)}
+
+/* Misses */
+.mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.mi .qq{font:400 20px var(--mono)}
+.mi .how{grid-column:1/-1;margin:4px 0 0}
+.mi .meta{font-size:13px;color:var(--soft)}
+
+dialog{border:0;border-top:2px solid var(--red);padding:24px;max-width:440px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(22 22 22 / .6)}
+@media(prefers-reduced-motion:reduce){.caret{animation:none}*{scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;font:400 13px var(--sans);color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<claude-header class="bar">
+  <a class="brand" href="#home">Case math gym</a>
+  <nav class="scroll" id="nav" aria-label="Sections">
+    <a href="#home">Train</a>
+    <a href="#sprint">Sprint</a>
+    <a href="#misses">Misses <span id="mc"></span></a>
+    <a href="#sheet">Cheat sheet</a>
+  </nav>
+  <span class="sync" id="sync">Saved in this browser</span>
+</claude-header>
+<main id="main"><div class="wrap band"><p>Loading the gym…</p></div></main>
+<dialog id="dlg"><h3>Reset all progress?</h3><p class="muted">Every skill goes back to Not started, and your sprint bests, misses and streak are cleared. This can't be undone.</p><div class="row"><button class="ghost sm" id="dno">Cancel</button><button class="danger sm" id="dyes">Reset everything</button></div></dialog>
+<script>
+{
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pk = a => a[Math.floor(Math.random() * a.length)];
+const clean = n => +(+n).toPrecision(12);
+const cm = (n, d = 3) => clean(n).toLocaleString('en-US', {maximumFractionDigits: d});
+const big = n => { n = clean(n); const a = Math.abs(n);
+  return a >= 1e12 ? cm(n / 1e12) + 'T' : a >= 1e9 ? cm(n / 1e9) + 'B' : a >= 1e6 ? cm(n / 1e6) + 'M' : a >= 1e4 ? cm(n / 1e3) + 'K' : cm(n, 4); };
+const both = n => cm(n) === big(n) ? cm(n) : cm(n) + ' = ' + big(n);
+const sig = n => +(+n).toPrecision(3);
+const pctS = v => Number.isInteger(clean(v * 100)) ? cm(v, 2) : cm(v, 1);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const secs = ms => (ms / 1000).toFixed(1) + ' s';
+const ZH = 'Type K, M or B instead of zeros: 1.2M, 450K';
+
+/* ---------- The curriculum ---------- */
+const ST = [
+  {name: 'Fast facts', intro: 'Every case calculation breaks down into these. If 7 × 8 costs you a second, everything built on it stalls.'},
+  {name: 'Zeros and scale', intro: 'Most case math mistakes are a dropped zero. Split the digits from the zeros every time, and name the unit out loud.'},
+  {name: 'Division', intro: 'Per customer, per unit, breakeven, payback: cases run on division. Know your fractions cold and most of it becomes lookup.'},
+  {name: 'Percentages', intro: 'Margins, shares and growth. Build any percent from 10%, 5% and 1%, and always divide by the starting value.'},
+  {name: 'Case speed', intro: 'Messy numbers under time pressure: round smart, chain the steps, keep the units straight.'}
+];
+
+const SK = [
+{id: 'add', st: 0, name: 'Adding', t: 2.5,
+ why: 'Summing segments, cost lines and revenue streams without breaking stride.',
+ steps: ['Add the tens first, then the ones.', 'If the ones digit is 6 to 9, round up and take back: + 38 is + 40 − 2.'],
+ ex: '47 + 38 = 47 + 40 − 2 = 85',
+ gen() { const a = Math.random() < .3 ? rnd(120, 890) : rnd(12, 89); let b = rnd(12, 89); if (b % 10 === 0) b++;
+  const o = b % 10, t = b - o;
+  const h = o >= 6 ? `${cm(a)} + ${t + 10} − ${10 - o} = ${cm(a + t + 10)} − ${10 - o} = ${cm(a + b)}` : `${cm(a)} + ${t} + ${o} = ${cm(a + t)} + ${o} = ${cm(a + b)}`;
+  return {q: `${cm(a)} + ${b}`, a: a + b, h}; }},
+{id: 'sub', st: 0, name: 'Subtracting', t: 2.5,
+ why: 'Profit is revenue minus cost, and every gap to a target is a subtraction.',
+ steps: ['From 100 or 1,000: take each digit from 9, and the last one from 10.', 'Otherwise round the number you take away up to the next ten, then add the difference back.'],
+ ex: '100 − 37 → 63   ·   83 − 47 = 83 − 50 + 3 = 36',
+ gen() { if (Math.random() < .35) { const k = Math.random() < .4, base = k ? 1000 : 100; let x = k ? rnd(110, 890) : rnd(11, 89); if (x % 10 === 0) x++;
+   return {q: `${cm(base)} − ${x}`, a: base - x, h: `Each digit to 9, the last to 10: ${x} → ${base - x}`}; }
+  const a = Math.random() < .3 ? rnd(150, 980) : rnd(41, 99); let b = rnd(12, Math.min(89, a - 11)); if (b % 10 === 0) b++;
+  const o = b % 10, t = b - o;
+  const h = o >= 6 ? `${cm(a)} − ${t + 10} + ${10 - o} = ${cm(a - t - 10)} + ${10 - o} = ${cm(a - b)}` : `${cm(a)} − ${t} − ${o} = ${cm(a - t)} − ${o} = ${cm(a - b)}`;
+  return {q: `${cm(a)} − ${b}`, a: a - b, h}; }},
+{id: 'times', st: 0, name: 'Times tables to 12', t: 1.5,
+ why: 'Every larger product is built from these. They have to be recall, not calculation.',
+ steps: ['Memorise the grid to 12 × 12. Speed comes from recall.', 'Stuck? Rebuild from 10: 7 × 8 = 7 × 10 − 7 × 2.'],
+ ex: '7 × 8 = 56   ·   12 × 7 = 70 + 14 = 84',
+ gen() { const H = [3, 4, 6, 7, 8, 9, 12]; let a, b; if (Math.random() < .7) { a = pk(H); b = pk(H); } else { a = rnd(2, 12); b = rnd(2, 12); }
+  const m = Math.max(a, b), s = Math.min(a, b); let h = `${a} × ${b} = ${a * b}`;
+  if (m >= 6 && m <= 9) h += `   (${s} × 10 − ${s} × ${10 - m} = ${s * 10} − ${s * (10 - m)})`;
+  else if (m > 10) h += `   (${s} × 10 + ${s} × ${m - 10} = ${s * 10} + ${s * (m - 10)})`;
+  return {q: `${a} × ${b}`, a: a * b, h}; }},
+{id: 'by5', st: 0, name: 'Shortcuts: × 5, × 15, × 25, ÷ 5', t: 3,
+ why: 'Prices, percentages and unit counts are full of 5s, 15s and 25s. Each one hides an easier move.',
+ steps: ['× 5 is × 10 ÷ 2, and × 50 is × 100 ÷ 2.', '× 25 is × 100 ÷ 4, and × 125 is × 1,000 ÷ 8.', '÷ 5 is × 2 ÷ 10, ÷ 25 is × 4 ÷ 100, and × 15 is × 10 plus half.'],
+ ex: '36 × 25 = 3,600 ÷ 4 = 900',
+ gen() { const t = pk(['x5', 'x25', 'x50', 'd5', 'd25', 'x125', 'x15']); let x, q, a, h;
+  if (t === 'x5') { x = rnd(14, 198); a = x * 5; q = `${x} × 5`; h = `${x} × 10 ÷ 2 = ${cm(x * 10)} ÷ 2 = ${cm(a)}`; }
+  else if (t === 'x25') { x = rnd(12, 96); a = x * 25; q = `${x} × 25`; h = `${x} ÷ 4 × 100 = ${cm(x / 4)} × 100 = ${cm(a)}`; }
+  else if (t === 'x50') { x = rnd(14, 198); a = x * 50; q = `${x} × 50`; h = `${x} × 100 ÷ 2 = ${cm(x * 100)} ÷ 2 = ${cm(a)}`; }
+  else if (t === 'd5') { x = rnd(12, 490); a = x / 5; q = `${x} ÷ 5`; h = `${x} × 2 ÷ 10 = ${cm(x * 2)} ÷ 10 = ${cm(a)}`; }
+  else if (t === 'd25') { x = 5 * rnd(6, 180); a = x / 25; q = `${cm(x)} ÷ 25`; h = `${cm(x)} × 4 ÷ 100 = ${cm(x * 4)} ÷ 100 = ${cm(a)}`; }
+  else if (t === 'x125') { x = 8 * rnd(2, 12); a = x * 125; q = `${x} × 125`; h = `${x} ÷ 8 × 1,000 = ${x / 8} × 1,000 = ${cm(a)}`; }
+  else { x = 2 * rnd(6, 49); a = x * 15; q = `${x} × 15`; h = `${x} × 10, plus half of that = ${cm(x * 10)} + ${cm(x * 5)} = ${cm(a)}`; }
+  return {q, a, h}; }},
+{id: 'x1d', st: 0, name: 'Any number × one digit', t: 3,
+ why: 'Price × volume with a single-digit price, and the first step of every bigger product.',
+ steps: ['Split the big number into parts: 47 = 40 + 7.', 'Multiply each part and add: 40 × 6 + 7 × 6.'],
+ ex: '47 × 6 = 240 + 42 = 282',
+ gen() { const three = Math.random() < .25; let a = three ? rnd(110, 990) : rnd(13, 98); if (a % 10 === 0) a++; const b = rnd(3, 9);
+  const o = three ? a % 100 : a % 10, t = a - o;
+  return {q: `${a} × ${b}`, a: a * b, h: `${t} × ${b} + ${o} × ${b} = ${cm(t * b)} + ${o * b} = ${cm(a * b)}`}; }},
+{id: 'x2d', st: 0, name: 'Two digits × two digits', t: 6,
+ why: 'Exact two-digit products come up less than you fear, but the split keeps you steady when they do.',
+ steps: ['Split the smaller number into tens and ones.', 'Multiply both parts, then add. Say each partial result out loud.'],
+ ex: '23 × 14 = 23 × 10 + 23 × 4 = 230 + 92 = 322',
+ gen() { let a = rnd(12, 49), b = rnd(11, 29); if (a % 10 === 0) a++; if (b % 10 === 0) b++; const o = b % 10, t = b - o;
+  return {q: `${a} × ${b}`, a: a * b, h: `${a} × ${t} + ${a} × ${o} = ${cm(a * t)} + ${a * o} = ${cm(a * b)}`}; }},
+
+{id: 'zmul', st: 1, name: 'Multiplying with zeros', t: 3, hint: ZH,
+ why: 'A dropped zero is the most common case-math error. This habit fixes it for good.',
+ steps: ['Split each number into digits and zeros: 300 is 3 with 2 zeros.', 'Multiply the digits, add up the zeros.', 'Name the result: 3 zeros is K, 6 is M, 9 is B.'],
+ ex: '300 × 4,000: 3 × 4 = 12, 5 zeros → 1,200,000 = 1.2M',
+ gen() { const d1 = pk([2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 25]), d2 = pk([2, 3, 4, 5, 6, 7, 8, 9]); let z1 = rnd(1, 4), z2 = rnd(1, 4); while (z1 + z2 < 3) z2++;
+  const A = d1 * 10 ** z1, B = d2 * 10 ** z2, ans = A * B, f = Math.random() < .5 ? cm : big;
+  return {q: `${f(A)} × ${f(B)}`, a: ans, h: `${d1} × ${d2} = ${d1 * d2}, then ${z1 + z2} zeros → ${both(ans)}`}; }},
+{id: 'zdiv', st: 1, name: 'Dividing with zeros', t: 4, hint: ZH,
+ why: 'Revenue per customer, cost per unit, breakeven volume: all of them are big ÷ small.',
+ steps: ['Write both numbers as digits and zeros.', 'Divide the digits, subtract the zeros.', 'Check: your answer × the divisor should give back the number you started with.'],
+ ex: '2.4M ÷ 600: 24 ÷ 6 = 4; zeros 5 − 2 = 3 → 4,000',
+ gen() { const qd = pk([2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 25]), dv = pk([2, 3, 4, 5, 6, 8, 12, 25]), za = rnd(0, 4), zd = rnd(1, 3);
+  const P = qd * dv, div = dv * 10 ** zd, ans = qd * 10 ** za, dvd = P * 10 ** (za + zd), f = Math.random() < .6 ? big : cm;
+  return {q: `${f(dvd)} ÷ ${f(div)}`, a: ans, h: `Digits: ${P} ÷ ${dv} = ${qd}. Zeros: ${za + zd} after the ${P}, minus ${zd} → ${za}. Answer ${both(ans)}`}; }},
+{id: 'units', st: 1, name: 'Converting K, M and B', t: 2.5,
+ why: 'Exhibits mix thousands, millions and billions. Converting on sight keeps you from mixing them.',
+ steps: ['Each step from K to M to B is a factor of 1,000: move the decimal three places.', 'Bigger unit to smaller: multiply. Smaller to bigger: divide.'],
+ ex: '1.5B = 1,500M   ·   450K = 0.45M',
+ gen() { const E = {K: 3, M: 6, B: 9}, W = {K: 'thousand', M: 'million', B: 'billion'}, [f, to] = pk([['B', 'M'], ['M', 'K'], ['K', 'M'], ['M', 'B'], ['n', 'M'], ['n', 'K'], ['n', 'B']]); let v, a, q, h;
+  if (f === 'n') { v = rnd(11, 999) * 10 ** (to === 'B' ? rnd(6, 8) : to === 'M' ? rnd(3, 6) : rnd(1, 4)); a = clean(v / 10 ** E[to]); q = `${cm(v)} in ${to}`; h = `÷ ${cm(10 ** E[to])}, so move the decimal ${E[to]} places: ${cm(a, 6)} ${to}`; }
+  else { const down = E[f] > E[to]; v = down ? (Math.random() < .5 ? rnd(11, 99) / 10 : rnd(101, 999) / 100) : rnd(2, 2400); a = clean(v * 10 ** (E[f] - E[to]));
+   q = Math.random() < .3 ? `${cm(v)} ${W[f]} in ${W[to]}s` : `${cm(v)}${f} in ${to}`; h = `${f} → ${to} is ${down ? '×' : '÷'} 1,000: ${cm(v)} ${down ? '×' : '÷'} 1,000 = ${cm(a, 6)}`; }
+  return {q, a, h, u: ' ' + to, hint: `Answer as a plain number of ${to}`}; }},
+{id: 'smul', st: 1, name: 'Price × big volume', t: 4, hint: ZH,
+ why: 'Revenue is price × volume, and the volume is usually in millions.',
+ steps: ['Multiply the leading numbers and keep the unit.', 'Roll the unit up when you pass 1,000: 1,000M is 1B.'],
+ ex: '$25 × 400M = 10,000M = 10B',
+ gen() { const a = pk([0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.2, 1.5, 2.5, 4, 12, 15, 20, 25, 40, 75, 120, 250]), m = pk([2, 3, 4, 5, 6, 8, 12, 15, 20, 25, 40, 60, 80, 120, 150, 250, 300, 400, 600, 800]);
+  let [U, f] = pk([['K', 1e3], ['M', 1e6], ['B', 1e9]]); if (a >= 40 && U === 'B') { U = 'M'; f = 1e6; }
+  const ans = clean(a * m * f), q = a >= 4 ? `$${cm(a)} × ${m}${U} units` : `${cm(a)} × ${m}${U}`;
+  return {q, a: ans, h: `${cm(a)} × ${m} = ${cm(a * m)}, still in ${U} → ${big(ans)}`}; }},
+
+{id: 'divf', st: 2, name: 'Division facts', t: 1.5,
+ why: 'Your tables in reverse. Instant recall here is what makes long division painless.',
+ steps: ['Read 72 ÷ 8 as "8 times what is 72?"', 'Answer from the table. Don\'t compute.'],
+ ex: '72 ÷ 8 = 9, because 8 × 9 = 72',
+ gen() { const a = rnd(2, 12), b = rnd(2, 12); return {q: `${a * b} ÷ ${a}`, a: b, h: `${a} × ${b} = ${a * b}`}; }},
+{id: 'ddec', st: 2, name: 'Division with decimals', t: 4,
+ why: 'Per-unit numbers rarely divide evenly. You need the decimal, fast.',
+ steps: ['Pull out the biggest whole multiple first.', 'Turn the remainder into a fraction you know: 3/12 = 0.25.'],
+ ex: '63 ÷ 12 = 60 ÷ 12 + 3 ÷ 12 = 5 + 0.25 = 5.25',
+ gen() { let d, n; if (Math.random() < .7) { d = pk([2, 4, 5, 8, 20, 25, 40, 50, 16]); do n = rnd(d + 1, d * 12); while (n % d === 0); }
+  else { d = pk([6, 12, 15]); do n = 3 * rnd(Math.ceil((d + 1) / 3), d * 4); while (n % d === 0); }
+  const w = Math.floor(n / d), r = n - w * d, a = n / d;
+  return {q: `${n} ÷ ${d}`, a, h: `${n} = ${w * d} + ${r} → ${w} + ${r}/${d} = ${w} + ${cm(r / d, 4)} = ${cm(a, 4)}`}; }},
+{id: 'frac', st: 2, name: 'Fractions as percents', t: 2, u: '%', tol: {abs: .05}, hint: 'Answer in %. One decimal is enough.',
+ why: 'If you know 3/8 is 37.5%, a lot of division turns into lookup.',
+ steps: ['Learn the unit fractions: 1/6 = 16.7%, 1/7 = 14.3%, 1/8 = 12.5%, 1/9 = 11.1%, 1/12 = 8.3%.', 'Multiply up for the rest: 3/8 = 3 × 12.5% = 37.5%.'],
+ ex: '5/6 = 5 × 16.7% ≈ 83.3%',
+ gen() { const [n, d] = pk([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [1, 7], [2, 7], [3, 7], [1, 8], [3, 8], [5, 8], [7, 8], [1, 9], [2, 9], [4, 9], [1, 11], [1, 12], [5, 12], [7, 12], [1, 16], [3, 16], [1, 20], [3, 20], [1, 25], [3, 40]]);
+  const v = n / d * 100;
+  return {q: `${n}/${d} as a %`, a: v, h: n === 1 ? `1/${d} = ${pctS(v)}%` : `1/${d} = ${pctS(100 / d)}%, × ${n} = ${pctS(v)}%`}; }},
+{id: 'dest', st: 2, name: 'Estimating division', t: 6, tol: {rel: .02}, hint: 'Estimate. Within 2% counts as right.',
+ why: 'Messy divisions need a fast, close answer, not an exact one.',
+ steps: ['Find an easy multiple near the number: 7 × 50 = 350.', 'Divide the leftover by the divisor and adjust.', 'Three significant figures is plenty.'],
+ ex: '340 ÷ 7: 7 × 50 = 350, −10 left, −10 ÷ 7 ≈ −1.4 → ≈ 48.6',
+ gen() { const b = Math.random() < .6 ? rnd(6, 19) : rnd(21, 89); let a; do a = rnd(100, 999) * (Math.random() < .3 ? 10 : 1); while (a % b === 0 || a / b < 3);
+  const v = a / b, an = v >= 20 ? Math.round(v / 5) * 5 : v >= 5 ? Math.round(v) : Math.round(v * 2) / 2, base = clean(b * an), d = clean(a - base);
+  const h = d === 0 ? `${b} × ${cm(an)} = ${cm(a)}` : `${b} × ${cm(an)} = ${cm(base)}; ${d > 0 ? '+' : '−'}${cm(Math.abs(d))} left over, ÷ ${b} ≈ ${d > 0 ? '+' : '−'}${cm(Math.abs(d / b), 1)} → ≈ ${cm(sig(v))}`;
+  return {q: `${cm(a)} ÷ ${b}`, a: v, h}; }},
+
+{id: 'pof', st: 3, name: 'Percent of a number', t: 3, hint: ZH,
+ why: 'Margins, shares, penetration, tax: percent-of is the most common move in a case.',
+ steps: ['10% moves the decimal one place left. 5% is half of that, 1% is two places.', 'Build the rest from those: 35% = 3 × 10% + 5%.', 'Swap when it\'s easier: 8% of 25 = 25% of 8.'],
+ ex: '35% of 80: 10% = 8 → 24 + 4 = 28',
+ gen() { let p, b, a, h;
+  if (Math.random() < .2) { p = pk([4, 8, 12, 16, 24, 28, 36, 44, 48]); b = pk([25, 50, 75]); a = clean(p * b / 100); return {q: `${p}% of ${b}`, a, h: `Swap them: ${p}% of ${b} = ${b}% of ${p} = ${cm(a)}`}; }
+  p = pk([10, 20, 30, 40, 5, 15, 25, 35, 45, 60, 75, 12.5, 1, 2, 3, 4, 8, 0.5, 2.5]);
+  b = p === 12.5 ? 8 * rnd(3, 40) : p === 2.5 ? 40 * rnd(2, 30) : p === 0.5 ? 200 * rnd(1, 30) : (p < 5 || p === 8) ? 50 * rnd(2, 40) : 20 * rnd(2, 48);
+  if (Math.random() < .3) b *= pk([1e3, 1e6]);
+  a = clean(p * b / 100); const t = clean(b / 10), o = clean(b / 100);
+  if (p === 12.5) h = `12.5% = 1/8: ${big(b)} ÷ 8 = ${big(a)}`;
+  else if (p === 2.5) h = `10% = ${big(t)}, a quarter of that = ${big(a)}`;
+  else if (p === 0.5) h = `1% = ${big(o)}, half of that = ${big(a)}`;
+  else if (p < 5 || p === 8) h = `1% = ${big(o)}, × ${p} = ${big(a)}`;
+  else if (p === 5) h = `10% = ${big(t)}, half of that = ${big(a)}`;
+  else { const k = Math.floor(p / 10); h = `10% = ${big(t)} → ${k} × ${big(t)}${p % 10 ? ` + half of ${big(t)}` : ''} = ${big(a)}`; }
+  return {q: `${p}% of ${big(b)}`, a, h}; }},
+{id: 'pup', st: 3, name: 'Growing and cutting by a percent', t: 4, hint: ZH,
+ why: 'Projecting next year\'s revenue, or a cost after a cut.',
+ steps: ['Find the change, then add or subtract it.', 'Or multiply by 1 + the growth: +15% is × 1.15, −35% is × 0.65.'],
+ ex: '240 up 15%: 10% = 24, 5% = 12 → 240 + 36 = 276',
+ gen() { const up = Math.random() < .6, p = pk(up ? [5, 10, 15, 20, 25, 30, 40, 50, 12.5] : [5, 10, 15, 20, 25, 30, 35, 40, 50]);
+  let b = p === 12.5 ? 8 * rnd(3, 40) : 20 * rnd(2, 48); if (Math.random() < .3) b *= pk([1e3, 1e6]);
+  const d = clean(b * p / 100), a = clean(up ? b + d : b - d), [n, v] = pk(up ? [['Revenue', 'grows'], ['Price', 'rises'], ['Volume', 'grows'], ['Cost', 'rises']] : [['Cost', 'falls'], ['Price', 'is cut'], ['Volume', 'drops'], ['Revenue', 'falls']]);
+  return {q: `${n} of ${big(b)} ${v} ${p}%. New ${n.toLowerCase()}?`, a, h: `${p}% of ${big(b)} = ${big(d)}; ${big(b)} ${up ? '+' : '−'} ${big(d)} = ${big(a)}   (same as × ${cm(1 + (up ? p : -p) / 100, 3)})`}; }},
+{id: 'pwhat', st: 3, name: 'What percent is it?', t: 3.5, u: '%', tol: {abs: .06}, hint: 'Answer in %: 25 for 25%',
+ why: 'Margin, market share, conversion: part ÷ whole, as a percent.',
+ steps: ['Write it as a fraction and simplify: 45/180 = 1/4.', 'Read the percent off your fraction table.'],
+ ex: '45 of 180 = 1/4 = 25%',
+ gen() { const [n, d] = pk([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 8], [3, 8], [5, 8], [1, 10], [3, 10], [7, 10], [1, 20], [3, 20], [7, 20], [9, 20], [1, 3], [2, 3], [1, 6], [1, 25], [2, 25], [3, 25], [6, 25]]);
+  const k = rnd(2, 30), sc = Math.random() < .25 ? pk([1e3, 1e6]) : 1, part = n * k * sc, whole = d * k * sc, v = n / d * 100, f = rnd(0, 2);
+  const q = f === 0 ? `${big(part)} is what % of ${big(whole)}?` : f === 1 ? `Profit ${big(part)} on revenue ${big(whole)}. Margin?` : `Sales of ${big(part)} in a ${big(whole)} market. Share?`;
+  return {q, a: v, h: `${big(part)} / ${big(whole)} = ${n}/${d} = ${pctS(v)}%`}; }},
+{id: 'pchg', st: 3, name: 'Percent change', t: 4, u: '%', tol: {abs: .06},
+ why: 'Growth and decline, plus the trap interviewers love: percent versus percentage points.',
+ steps: ['Change ÷ starting value. Always divide by where you started.', 'A margin going from 12% to 15% is +3 points, but +25%.'],
+ ex: '80 → 92: +12 ÷ 80 = 15%',
+ gen() { if (Math.random() < .25) { const m1 = pk([8, 12, 16, 20, 24, 40]), f = pk([1.25, 1.5, 0.75]), m2 = m1 * f, dd = Math.abs(m2 - m1);
+   if (Math.random() < .5) return {q: `Margin moves from ${m1}% to ${m2}%. Change in percentage points?`, a: dd, u: ' pts', h: `Points are a plain difference: ${m2} − ${m1} → ${dd} points`};
+   const g = Math.abs(f - 1) * 100; return {q: `Margin moves from ${m1}% to ${m2}%. ${f > 1 ? 'Growth' : 'Decline'} in %?`, a: g, h: `${dd} points ÷ ${m1} = ${cm(g)}%, not ${dd}%`}; }
+  const up = Math.random() < .65, p = pk(up ? [5, 10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75, 100, 2, 4, 8] : [5, 10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75, 2, 4, 8]);
+  let b = p === 12.5 ? 8 * rnd(3, 30) : (p === 2 || p === 4 || p === 8) ? 50 * rnd(2, 20) : 20 * rnd(2, 40); if (Math.random() < .25) b *= pk([1e3, 1e6]);
+  const d = clean(b * p / 100), n = clean(up ? b + d : b - d);
+  const q = up ? `${pk(['Sales', 'Revenue', 'Users', 'Volume'])} went from ${big(b)} to ${big(n)}. Growth in %?` : `${pk(['Costs', 'Sales', 'Share price', 'Headcount'])} fell from ${big(b)} to ${big(n)}. Decline in %?`;
+  return {q, a: p, h: `Change ${big(d)} ÷ start ${big(b)} = ${cm(p)}%`}; }},
+{id: 'prev', st: 3, name: 'Working backwards', t: 5, hint: ZH,
+ why: 'Backing out last year\'s number, the pre-discount price, or revenue from profit.',
+ steps: ['Divide by the multiplier. Don\'t subtract the percent.', 'After +25%, ÷ 1.25. After 20% off, ÷ 0.8.', 'Revenue = profit ÷ margin.'],
+ ex: '150 after +25%: 150 ÷ 1.25 = 120 (not 112.5)',
+ gen() { const t = rnd(0, 2);
+  if (t === 0) { const g = pk([10, 20, 25, 50, 5, 15, 40]), o = 20 * rnd(2, 40) * (Math.random() < .25 ? 1e3 : 1), n = clean(o * (1 + g / 100));
+   return {q: `After a ${g}% increase it is ${big(n)}. What was it before?`, a: o, h: `${big(n)} ÷ ${cm(1 + g / 100, 2)} = ${big(o)}, not ${big(clean(n * (1 - g / 100)))}`}; }
+  if (t === 1) { const d = pk([10, 20, 25, 40, 50, 30, 75]), o = 20 * rnd(2, 40) * (Math.random() < .25 ? 1e3 : 1), n = clean(o * (1 - d / 100));
+   return {q: `After ${d}% off, the price is ${big(n)}. Original price?`, a: o, h: `${big(n)} ÷ ${cm(1 - d / 100, 2)} = ${big(o)}`}; }
+  const m = pk([10, 20, 25, 40, 50, 5, 12.5, 8]), rev = (m === 12.5 ? 8 : m === 8 ? 25 : 20) * rnd(2, 40) * (Math.random() < .4 ? 1e6 : 1), P = clean(rev * m / 100);
+  return {q: `Profit is ${big(P)} at a ${m}% margin. Revenue?`, a: rev, h: `${big(P)} ÷ ${m}% = ${big(P)} × ${cm(100 / m, 2)} = ${big(rev)}`}; }},
+{id: 'grow', st: 3, name: 'Growth and compounding', t: 5,
+ why: 'Multi-year projections, and "how long until it doubles?"',
+ steps: ['Rule of 72: years to double ≈ 72 ÷ the growth rate.', 'Two changes stack as a + b + a × b ÷ 100.', 'Know 1.1² = 1.21, 1.2² = 1.44 and 1.05² ≈ 1.10.'],
+ ex: '+10% then +20% = 10 + 20 + 2 = 32%',
+ gen() { const t = rnd(0, 3);
+  if (t === 0) { const r = pk([2, 3, 4, 6, 8, 9, 12, 18, 24]); return {q: `Rule of 72: years to double at ${r}% a year?`, a: 72 / r, u: ' yrs', h: `72 ÷ ${r} = ${72 / r} years`}; }
+  if (t === 1) { const n = pk([2, 3, 4, 6, 8, 9, 12, 18, 24]); return {q: `Rule of 72: growth rate that doubles in ${n} years?`, a: 72 / n, u: '%', h: `72 ÷ ${n} = ${72 / n}%`}; }
+  if (t === 2) { const a = pk([10, 20, 25, 50, 5, 30, 40]), b = pk([10, 20, 25, 50, -10, -20, -25, -50, 5, -5]), x = clean(a * b / 100), v = clean(a + b + x);
+   return {q: `+${a}% then ${b < 0 ? '−' : '+'}${Math.abs(b)}%. Total change in %?`, a: v, u: '%', hint: 'Use − for a net fall', h: `${a} ${b < 0 ? '−' : '+'} ${Math.abs(b)} ${x < 0 ? '−' : '+'} ${cm(Math.abs(x))} (the cross term, ${a} × ${b} ÷ 100) = ${cm(v)}%`}; }
+  const g = pk([5, 10, 20, 15, 50]), b = pk([100, 200, 400, 500, 800, 1000, 1200]) * (Math.random() < .4 ? 1e6 : 1), a = clean(b * (1 + g / 100) ** 2);
+  return {q: `${big(b)} grows ${g}% a year for 2 years. Value?`, a, tol: {rel: .01}, hint: 'Within 1% counts. ' + ZH, h: `${cm(1 + g / 100, 2)}² = ${cm((1 + g / 100) ** 2, 4)}, so ${big(b)} × ${cm((1 + g / 100) ** 2, 4)} = ${big(a)}`}; }},
+
+{id: 'amul', st: 4, name: 'Estimating messy products', t: 6, tol: {rel: .05}, hint: 'Estimate. Within 5% counts as right.',
+ why: 'Real exhibit numbers are messy. Round to something easy, then correct for the rounding.',
+ steps: ['Round one number to an easy one: 4.8M → 5M.', 'Multiply, then note how far you rounded (5M is about 4% high).', 'Nudge the answer back by that much. Within 5% is good enough to make a call.'],
+ ex: '4.8M × 23% ≈ 5M × 23% = 1.15M, less ~4% → ≈ 1.1M',
+ gen() { const m1 = () => { let v; do v = rnd(12, 98); while (v % 5 === 0); return v; }, near = x => { const s = 10 ** Math.floor(Math.log10(x)) / 2; return clean(Math.round(x / s) * s); };
+  const t = rnd(0, 2); let A, B, q, pct = false;
+  if (t === 0) { A = clean(m1() / 10 * pk([1e6, 1e9])); do B = rnd(11, 49); while (B % 5 === 0); pct = true; q = `${big(A)} × ${B}%`; }
+  else if (t === 1) { A = m1(); B = clean(m1() / 10 * pk([1e3, 1e6])); q = `$${A} × ${big(B)} units`; }
+  else { A = clean(m1() * pk([1e3, 1e6])); B = m1() / 10; q = `${big(A)} × ${cm(B)}`; }
+  const k = pct ? 100 : 1, a = clean(A * B / k), rA = near(A), est = clean(rA * B / k), e = Math.round((rA / A - 1) * 100);
+  const fa = x => t === 1 ? '$' + cm(x) : big(x), fb = pct ? B + '%' : t === 1 ? big(B) : cm(B);
+  return {q, a, h: `${fa(A)} → ${fa(rA)}: ${fa(rA)} × ${fb} = ${big(est)}. You rounded ${Math.abs(e)}% ${e > 0 ? 'up, so take' : 'down, so add'} about ${Math.abs(e)}% → ≈ ${big(sig(a))}`}; }},
+{id: 'annual', st: 4, name: 'Per week, per day, per year', t: 4, hint: ZH,
+ why: 'Exhibits give per-week, per-day or per-hour numbers. The case wants a year.',
+ steps: ['× 52 is × 50 + × 2.  × 12 is × 10 + × 2.', '× 365 is × 360 + × 5.', 'About 2,000 working hours and 250 working days in a year.'],
+ ex: '$2,000 a week × 52 = 100K + 4K = 104K',
+ gen() { const t = rnd(0, 5); let x, a, q, h, tol;
+  if (t === 0) { x = rnd(2, 90) * pk([10, 100, 1000]); a = x * 52; q = `${big(x)} a week. Per year?`; h = `× 52 = × 50 + × 2: ${big(x * 50)} + ${big(x * 2)} = ${big(a)}`; }
+  else if (t === 1) { x = rnd(2, 90) * pk([1, 10, 100]); a = x * 365; tol = {rel: .01}; q = `${big(x)} a day. Per year? (within 1%)`; h = `× 365 = × 360 + × 5: ${big(x * 360)} + ${big(x * 5)} = ${big(a)}`; }
+  else if (t === 2) { x = rnd(2, 99) * pk([1e3, 1e4, 1e5]); a = x * 12; q = `${big(x)} a month. Per year?`; h = `× 12 = × 10 + × 2: ${big(x * 10)} + ${big(x * 2)} = ${big(a)}`; }
+  else if (t === 3) { a = rnd(2, 99) * pk([1e3, 1e4]); x = a * 12; q = `${big(x)} a year. Per month?`; h = `÷ 12: ${big(x)} ÷ 12 = ${big(a)}`; }
+  else if (t === 4) { x = pk([25, 30, 40, 50, 60, 75, 100, 150, 200, 250]); a = x * 2000; q = `$${x} an hour, 2,000 working hours a year. Per year?`; h = `× 2,000 is × 2, then × 1,000: ${big(a)}`; }
+  else { a = pk([20, 25, 30, 40, 45, 50, 60, 75, 100, 150]); x = a * 2000; q = `${big(x)} a year over 2,000 working hours. Per hour?`; h = `÷ 2,000 is ÷ 2, then ÷ 1,000: ${cm(a)}`; }
+  return tol ? {q, a, h, tol} : {q, a, h}; }},
+{id: 'chain', st: 4, name: 'Chained case math', t: 10, tol: {rel: .01}, hint: ZH,
+ why: 'Market sizing, breakeven and profit are just the moves above, done in a row.',
+ steps: ['One step at a time. Say each result with its unit.', 'Simplify as you go: × 25% is ÷ 4, and 1 in 5 is ÷ 5.', 'Sanity-check the size at the end.'],
+ ex: '330M × 40% × 1 in 5 × $20: 132M → 26.4M → 528M',
+ gen() { const t = rnd(0, 3);
+  if (t === 0) { const pop = pk([330e6, 60e6, 120e6, 1.4e9, 50e6, 8e9]), s = pk([10, 20, 25, 30, 40, 50, 60]), N = pk([2, 4, 5, 10]), pr = pk([5, 10, 12, 20, 50, 100, 200]);
+   const x1 = clean(pop * s / 100), x2 = clean(x1 / N), a = clean(x2 * pr);
+   return {q: `${big(pop)} people × ${s}% × 1 in ${N} × $${pr} a year`, a, h: `${big(pop)} × ${s}% = ${big(x1)}; ÷ ${N} = ${big(x2)}; × $${pr} = ${big(a)}`}; }
+  if (t === 1) { const c = pk([2, 4, 5, 8, 10, 12, 15, 20, 25, 40, 50]), v = pk([5, 10, 15, 20, 25, 30, 40, 60]), u = pk([20e3, 30e3, 40e3, 50e3, 60e3, 75e3, 80e3, 100e3, 120e3, 150e3, 200e3, 250e3, 300e3]), f = u * c;
+   return {q: `Fixed costs ${big(f)}; price $${c + v}, variable cost $${v} a unit. Breakeven units?`, a: u, h: `Margin per unit: $${c + v} − $${v} = $${c}. Then ${big(f)} ÷ ${c} = ${big(u)}`}; }
+  if (t === 2) { const u = pk([80e3, 120e3, 250e3, 400e3, 1.5e6, 2e6, 3e6]), p = pk([8, 15, 25, 40, 60, 120, 200]), m = pk([10, 15, 20, 25, 30, 40]), r = u * p, a = clean(r * m / 100);
+   return {q: `${big(u)} units at $${p}, ${m}% profit margin. Profit?`, a, h: `Revenue ${big(u)} × $${p} = ${big(r)}; × ${m}% = ${big(a)}`}; }
+  let r = 400, c = 50e3, s = 25, mk = 80e6;
+  for (let i = 0; i < 100; i++) { const r1 = pk([150, 300, 400, 600, 800, 1200, 2500, 3600]), c1 = pk([20e3, 50e3, 80e3, 120e3, 200e3, 400e3, 2e6]), s1 = pk([5, 10, 15, 20, 25, 40]), m = clean(r1 * c1 * 100 / s1); if (!/\.\d{3}/.test(big(m))) { r = r1; c = c1; s = s1; mk = m; break; } }
+  return {q: `Market of ${big(mk)} a year; your share is ${s}%; ${big(c)} customers. Revenue per customer?`, a: r, h: `${big(mk)} × ${s}% = ${big(clean(mk * s / 100))}; ÷ ${big(c)} customers = $${cm(r)}`}; }}
+];
+const byId = Object.fromEntries(SK.map(s => [s.id, s]));
+const newQ = sk => { const q = sk.gen(); q.s = sk.id; if (!q.tol && sk.tol) q.tol = sk.tol; if (!q.hint && sk.hint) q.hint = sk.hint; if (!q.u && sk.u) q.u = sk.u; return q; };
+const fmtA = q => { const v = q.tol && q.tol.rel ? sig(q.a) : q.a, s = q.u === '%' ? pctS(v) + '%' : q.u ? cm(v, 6) + q.u : big(v); return (q.tol && q.tol.rel ? '≈ ' : '') + s; };
+const parse = s => { s = String(s).replace(/[,\s$]/g, '').replace(/%$/, '').toLowerCase(); const m = s.match(/^(-?)(\d+\.?\d*|\.\d+)(k|m|bn|b|t)?$/); if (!m) return NaN;
+  return clean((m[1] ? -1 : 1) * parseFloat(m[2]) * ({k: 1e3, m: 1e6, b: 1e9, bn: 1e9, t: 1e12}[m[3]] || 1)); };
+const right = (q, x) => { if (isNaN(x)) return false; const t = q.tol || {}, d = Math.abs(x - q.a);
+  return t.abs ? d <= t.abs + 1e-9 : t.rel ? d <= t.rel * Math.abs(q.a) + 1e-9 : d <= 1e-9 * Math.max(1, Math.abs(q.a)); };
+const wordy = q => q.length > 22 ? 'q3' : q.length > 12 ? 'q2' : '';
+
+/* ---------- Progress ---------- */
+const KEY = 'casemath.v1';
+const fresh = () => ({v: 1, updated: 0, sk: {}, n: {}, miss: [], best: {}, days: {}});
+let P = fresh();
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) P = Object.assign(fresh(), s); } catch (e) {}
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => dkey(new Date());
+const streak = () => { const d = new Date(); let n = 0; if (!((P.days[dkey(d)] || 0) >= 10)) d.setDate(d.getDate() - 1); while ((P.days[dkey(d)] || 0) >= 10) { n++; d.setDate(d.getDate() - 1); } return n; };
+const LV = ['Not started', 'Learning', 'Accurate', 'Fast', 'Automatic'];
+const stat = id => { const sk = byId[id], a = (P.sk[id] || []).slice(-20), ok = a.filter(x => x > 0).sort((x, y) => x - y), len = a.length, acc = len ? ok.length / len : 0;
+  const med = ok.length ? (ok.length % 2 ? ok[(ok.length - 1) / 2] : (ok[ok.length / 2 - 1] + ok[ok.length / 2]) / 2) : null, T = sk.t * 1000;
+  let lvl = len ? 1 : 0; if (len >= 10 && acc >= .9) { lvl = 2; if (med <= 1.5 * T) lvl = 3; if (len >= 20 && acc >= .95 && med <= T) lvl = 4; }
+  return {len, acc, med, lvl, n: P.n[id] || 0}; };
+const rec = () => SK.find(s => stat(s.id).lvl < 3) || SK.find(s => stat(s.id).lvl < 4) || null;
+const meter = l => `<span class="meter${l === 4 ? ' l4' : ''}" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('')}</span>`;
+
+let ref = null, writing = false, again = false, qt = 0;
+const setSync = t => { const e = $('#sync'); if (e) e.textContent = t; };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+function push() { if (!ref) return; if (writing) { again = true; return; } writing = true;
+  Promise.resolve().then(() => ref.set(JSON.parse(JSON.stringify(P)))).then(() => setSync('Saved to your account'), () => setSync('Saved in this browser'))
+    .finally(() => { writing = false; if (again) { again = false; push(); } }); }
+function save() { P.updated = Date.now(); store(); clearTimeout(qt); qt = setTimeout(push, 1500); }
+async function sync() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const db = await window.claude.use('db'); if (!db) return;
+    const user = await window.claude.use('user'); const id = user && await user.id(); if (!id) return;
+    const r = db.doc('data/users/' + id + '/progress');
+    const snap = await Promise.race([r.get(), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 10000))]);
+    ref = r;
+    if (snap.exists) {
+      const d = snap.data();
+      if (d && d.v === 1 && (d.updated || 0) > (P.updated || 0)) {
+        const L = P; P = Object.assign(fresh(), JSON.parse(JSON.stringify(d)));
+        for (const k in L.best) P.best[k] = Math.max(P.best[k] || 0, L.best[k]);
+        for (const k in L.days) P.days[k] = Math.max(P.days[k] || 0, L.days[k]);
+        store(); if (!R || R.done) render();
+      } else if ((P.updated || 0) > ((d && d.updated) || 0)) push();
+    } else if (!(snap.metadata && snap.metadata.fromCache) && P.updated > 0) push();
+    setSync('Saved to your account');
+  } catch (e) { setSync('Saved in this browser'); }
+}
+
+function record(q, ok, ms) {
+  const T = byId[q.s].t * 1000, arr = P.sk[q.s] || (P.sk[q.s] = []);
+  arr.push((ok ? 1 : -1) * Math.max(1, Math.round(ms))); if (arr.length > 30) arr.splice(0, arr.length - 30);
+  P.n[q.s] = (P.n[q.s] || 0) + 1;
+  const d = today(); P.days[d] = (P.days[d] || 0) + 1;
+  const ks = Object.keys(P.days).sort(); while (ks.length > 120) delete P.days[ks.shift()];
+  const i = P.miss.findIndex(m => m.q === q.q && m.s === q.s);
+  if (R.mode === 'review') { if (i > -1) { if (ok && ms <= T) { P.miss[i].b++; if (P.miss[i].b >= 2) { P.miss.splice(i, 1); R.cleared = (R.cleared || 0) + 1; } } else if (!ok) P.miss[i].b = 0; } }
+  else if ((!ok || ms > 2 * T) && i < 0) { P.miss.push({s: q.s, q: q.q, a: q.a, h: q.h, u: q.u, hint: q.hint, tol: q.tol, b: 0}); if (P.miss.length > 80) P.miss.shift(); }
+  else if (i > -1 && ok && ms <= T) { P.miss[i].b++; if (P.miss[i].b >= 2) P.miss.splice(i, 1); }
+  save();
+}
+
+/* ---------- Rounds ---------- */
+let R = null, sel = null, scope = 'all', raf = 0, tm = 0, guard = 0;
+const SCOPES = [{k: 'all', name: 'Everything you\'ve started'}].concat(ST.map((g, i) => ({k: 's' + i, name: g.name})));
+const scopeName = k => (SCOPES.find(s => s.k === k) || SCOPES[0]).name;
+const started = () => SK.filter(k => (P.sk[k.id] || []).length);
+const sprintQ = () => { const pool = R.scope === 'all' ? (started().length ? started() : SK.filter(k => k.st === 0)) : SK.filter(k => 's' + k.st === R.scope); return newQ(pk(pool)); };
+const cur = () => R.list[R.i];
+
+function startTrain(id) {
+  const sk = byId[id], list = []; for (let i = 0; i < 12; i++) list.push(newQ(sk));
+  const others = started().filter(k => k.id !== id);
+  if (others.length) {
+    const w = others.map(k => 5 - stat(k.id).lvl), tot = w.reduce((a, b) => a + b, 0), slots = [3, 7, 10].slice(0, Math.min(3, others.length + 1));
+    for (const pos of slots) { let r = Math.random() * tot, j = 0; while (r > w[j] && j < w.length - 1) { r -= w[j]; j++; } list[pos] = Object.assign(newQ(others[j]), {rv: 1}); }
+  }
+  P.miss.filter(m => m.s === id).slice(0, 2).forEach((m, j) => { list[[5, 9][j]] = Object.assign({}, m, {mb: 1}); });
+  R = {mode: 'train', sid: id, lv0: stat(id).lvl, list, i: 0, res: [], input: ''}; sel = id; begin();
+}
+function startSprint() { R = {mode: 'sprint', scope, list: [], i: 0, res: [], input: '', end: Date.now() + 60000, score: 0}; R.list.push(sprintQ()); begin(); }
+function startReview() {
+  const items = P.miss.slice().sort((a, b) => a.b - b.b || Math.random() - .5).slice(0, 12).sort(() => Math.random() - .5);
+  if (!items.length) return;
+  R = {mode: 'review', list: items.map(m => Object.assign({}, m, {mb: 1})), i: 0, res: [], input: '', cleared: 0}; begin();
+}
+function begin() { R.t0 = performance.now(); R.fb = null; scrollTo(0, 0); render(); }
+function resume() {
+  R.fb = null; R.input = ''; if (R.res[R.i]) R.i++;
+  if (R.mode === 'sprint') { if (Date.now() >= R.end) return finish(); if (R.i >= R.list.length) R.list.push(sprintQ()); }
+  else if (R.i >= R.list.length) return finish();
+  R.t0 = performance.now(); render();
+}
+function quit() { clearTimeout(tm); cancelAnimationFrame(raf); R = null; render(); }
+
+function submit(skip) {
+  if (!R || R.done) return;
+  if (R.fb) { if (R.fb === 'miss' && R.mode !== 'sprint') next(); return; }
+  if (!skip && !R.input) return;
+  const q = cur(), ms = performance.now() - R.t0, given = skip ? '' : R.input, ok = !skip && right(q, parse(given)), T = byId[q.s].t * 1000, fast = ok && ms <= T;
+  record(q, ok, ms);
+  R.res[R.i] = {ok, fast, ms, given};
+  if (R.mode === 'sprint') { if (ok) R.score++; R.fb = ok ? 'fast' : 'miss'; paintFb(q, given, ms, fast); const r0 = R; tm = setTimeout(() => { if (R === r0) next(); }, ok ? 180 : 1500); return; }
+  if (!ok && R.mode === 'train' && !q.retry) R.list.splice(Math.min(R.i + 4, R.list.length), 0, Object.assign({}, q, {retry: 1, rv: 0}));
+  R.fb = ok ? (fast ? 'fast' : 'slow') : 'miss';
+  paintFb(q, given, ms, fast);
+  if (ok) { const r0 = R; tm = setTimeout(() => { if (R === r0) next(); }, fast ? 380 : 1700); }
+}
+function next() {
+  clearTimeout(tm); if (!R || R.done) return;
+  R.i++; R.fb = null; R.input = '';
+  if (R.mode === 'sprint') { if (Date.now() >= R.end) return finish(); if (R.i >= R.list.length) R.list.push(sprintQ()); }
+  else if (R.i >= R.list.length) return finish();
+  R.t0 = performance.now(); drawPlay();
+}
+function finish() {
+  clearTimeout(tm); cancelAnimationFrame(raf); R.done = true; guard = Date.now() + 700;
+  if (R.mode === 'sprint') { R.prev = P.best[R.scope] || 0; if (R.score > R.prev) P.best[R.scope] = R.score; save(); }
+  scrollTo(0, 0); render();
+}
+function press(k) {
+  if (!R || R.done) return;
+  if (k === 'enter') return submit(false);
+  if (k === 'skip') return submit(true);
+  if (R.fb) return;
+  let s = R.input; const hasU = /[KMB]$/.test(s);
+  if (/^\d$/.test(k)) { if (hasU || s.replace(/[-.]/g, '').length >= 12) return; s += k; }
+  else if (k === '.') { if (hasU || s.includes('.')) return; s += (s === '' || s === '-') ? '0.' : '.'; }
+  else if ('KMB'.includes(k)) { if (hasU || !/\d\.?$/.test(s)) return; s = s.replace(/\.$/, '') + k; }
+  else if (k === '-') s = s.startsWith('-') ? s.slice(1) : '-' + s;
+  else if (k === 'del') s = s.slice(0, -1);
+  R.input = s; paintAns();
+}
+function paintAns() { const e = $('#av'); if (e) e.textContent = R.input.replace('-', '−'); }
+function paintFb(q, given, ms, fast) {
+  const a = $('#ans'), f = $('#fb'), T = byId[q.s].t; if (!a || !f) return;
+  a.classList.add(R.fb === 'miss' ? 'no' : 'ok');
+  const tb = $('.tb'); if (tb) tb.classList.toggle('over', ms > T * 1000);
+  const tt = $('#tt'); if (tt) tt.textContent = secs(ms);
+  if (R.fb === 'fast') f.innerHTML = `<p class="ok">Right · ${secs(ms)}</p>`;
+  else if (R.fb === 'slow') f.innerHTML = `<p class="slow">Right, in ${secs(ms)}. Target is ${T} s. The fast way:</p><p class="how">${esc(q.h)}</p>`;
+  else f.innerHTML = `<p class="no">${given ? 'Not ' + esc(given.replace('-', '−')) + '.' : 'Skipped.'} Answer: ${esc(fmtA(q))}</p><p class="how">${esc(q.h)}</p>` + (R.mode === 'sprint' ? '' : `<button class="sm" data-act="next">Next question</button>`);
+  if (R.mode !== 'sprint') drawDots();
+}
+function tick() {
+  cancelAnimationFrame(raf); if (!R || R.done) return;
+  if (R.mode === 'sprint') { const left = R.end - Date.now(); if (left <= 0 && !R.fb) return finish(); const c = $('#clock'); if (c) c.textContent = '0:' + String(Math.max(0, Math.ceil(left / 1000))).padStart(2, '0'); }
+  if (!R.fb) { const el = performance.now() - R.t0, T = byId[cur().s].t * 1000, i = $('#tbi'), tt = $('#tt'), tb = $('.tb');
+    if (i) i.style.width = Math.min(100, el / T * 100) + '%'; if (tt) tt.textContent = secs(el); if (tb) tb.classList.toggle('over', el > T); }
+  raf = requestAnimationFrame(tick);
+}
+
+/* ---------- Views ---------- */
+const KEYS = [['7'], ['8'], ['9'], ['K', 'u'], ['4'], ['5'], ['6'], ['M', 'u'], ['1'], ['2'], ['3'], ['B', 'u'], ['-', '', '−', 'Minus'], ['0'], ['.'], ['del', '', '⌫', 'Delete'], ['skip', 'sk2', 'Skip'], ['enter', 'ent', 'Enter']];
+function drawDots() { const d = $('#dots'); if (!d || R.mode === 'sprint') return;
+  d.innerHTML = R.list.map((x, i) => { const r = R.res[i]; return `<i class="${r ? (r.fast ? 'f' : r.ok ? 's' : 'x') : i === R.i ? 'c' : ''}"></i>`; }).join(''); }
+function drawPlay() {
+  const q = cur(), sk = byId[q.s];
+  const title = R.mode === 'train' ? byId[R.sid].name : R.mode === 'sprint' ? 'Sprint · ' + scopeName(R.scope) : 'Clearing misses';
+  const tag = q.retry ? 'Again: you missed this one' : q.mb ? 'From your misses · ' + sk.name : q.rv ? 'Review · ' + sk.name : R.mode !== 'train' ? sk.name : '';
+  main.innerHTML = `<section class="play"><div class="wrap">
+    <div class="ptop"><div><b>${esc(title)}</b> <span class="muted">· ${R.mode === 'sprint' ? R.score + ' right' : `${R.i + 1} of ${R.list.length}`}</span></div>
+    <div class="row">${R.mode === 'sprint' ? `<span class="clock" id="clock">1:00</span>` : ''}<button class="ghost sm" data-act="quit">Quit</button></div></div>
+    <div class="dots" id="dots"></div>
+    <div class="pg"><div>
+      <p class="tag">${esc(tag)}</p>
+      <div class="q ${wordy(q.q)}" id="q" aria-live="polite">${esc(q.q)}</div>
+      <div class="tb"><div class="tbar"><i id="tbi"></i></div><span id="tt">0.0 s</span></div>
+      <div class="ans" id="ans" aria-label="Your answer"><span id="av"></span><span class="caret"></span></div>
+      <p class="hint">${esc(q.hint || '')}${q.hint ? ' · ' : ''}target ${sk.t} s</p>
+      <div class="fb" id="fb" role="status"></div>
+    </div><div>
+      <div class="pad">${KEYS.map(([k, c, l, al]) => `<button type="button" class="${c || ''}" data-k="${k}"${al ? ` aria-label="${al}"` : ''}>${l || k}</button>`).join('')}</div>
+      <p class="kb">Keyboard: digits, . and − · K, M, B for zeros · Backspace · Enter to answer · Esc to quit</p>
+    </div></div></div></section>`;
+  if (R.mode === 'sprint') $('#dots').style.display = 'none'; else drawDots();
+  paintAns(); tick();
+}
+
+function drawHome() {
+  const r = rec(); if (!sel || !byId[sel]) sel = (r || SK[0]).id;
+  const s = byId[sel], S = stat(s.id), idx = SK.indexOf(s), isRec = r && r.id === s.id, sm = newQ(s);
+  const fastN = SK.filter(k => stat(k.id).lvl >= 3).length, autoN = SK.filter(k => stat(k.id).lvl === 4).length, td = P.days[today()] || 0, stk = streak();
+  const title = !r ? 'Every skill is automatic. A daily sprint keeps it that way.' : isRec ? (S.len ? 'Next up: ' : 'Start here: ') + s.name : s.name;
+  const rows = sk => { const t = stat(sk.id); return `<div class="sk${sk.id === sel ? ' cur' : ''}"><button class="link" data-act="sel" data-s="${sk.id}">${sk.name}</button>
+    <span class="lv">${meter(t.lvl)}<span>${LV[t.lvl]}</span></span><span class="tm">${t.med ? secs(t.med) : '–'} <small>/ ${sk.t} s</small></span><span class="ac">${t.len ? Math.round(t.acc * 100) + '%' : '–'}</span>
+    <button class="ghost sm" data-act="train" data-s="${sk.id}">Train</button></div>`; };
+  main.innerHTML = `<section class="hero"><div class="wrap two"><div>
+      <p class="kicker">${ST[s.st].name} · skill ${idx + 1} of ${SK.length}</p>
+      <h1>${title}</h1>
+      <p class="lead">${s.why}</p>
+      <ol class="method">${s.steps.map(x => `<li><span>${x}</span></li>`).join('')}</ol>
+      <p class="ex"><b>Worked example</b><code>${s.ex}</code></p>
+      <div class="row"><button data-act="train" data-s="${s.id}">Start a 12-question round</button>${!isRec && r ? `<button class="ghost" data-act="sel" data-s="${r.id}">Back to next up</button>` : ''}</div>
+      <p class="small muted" style="margin-top:10px">Target ${s.t} s a question. Press Enter to start.</p>
+    </div><div class="panel">
+      <p class="small muted">A question from this skill</p>
+      <div class="sample${sm.q.length > 22 ? ' w' : ''}">${esc(sm.q)}</div>
+      <div class="sample-a">= ${esc(fmtA(sm))}</div>
+      <div class="pst">
+        <div><span>Level</span><b>${meter(S.lvl)} <small>${LV[S.lvl]}</small></b></div>
+        <div><span>Right, last 20</span><b>${S.len ? Math.round(S.acc * 100) + '%' : '–'}</b></div>
+        <div><span>Median time</span><b>${S.med ? secs(S.med) : '–'} <small>target ${s.t} s</small></b></div>
+        <div><span>Answered</span><b>${S.n}</b></div>
+      </div>
+    </div></div></section>
+    <section class="band"><div class="wrap"><div class="stats">
+      <div class="stat"><b class="hot">${fastN}<small style="font-size:18px"> / ${SK.length}</small></b><span>Skills at Fast or better</span></div>
+      <div class="stat"><b>${autoN}</b><span>Automatic</span></div>
+      <div class="stat"><b>${td}</b><span>Answered today</span></div>
+      <div class="stat"><b>${stk}</b><span>Day streak (10+ a day)</span></div>
+      <div class="stat"><b class="${P.miss.length ? 'warn' : ''}">${P.miss.length}</b><span>Misses to clear</span></div>
+    </div></div></section>
+    <section class="band"><div class="wrap">
+      <h2>The path: five stages, ${SK.length} skills</h2>
+      <p class="muted" style="max-width:76ch">Each round moves a skill through four levels. <b>Accurate</b>: 90% right over your last 20 answers. <b>Fast</b>: also a median time within 1.5× the target. <b>Automatic</b>: 95% right at the target. Work down in order; every skill is open if you want to jump ahead. Rounds also mix in a few questions from skills you've already practised, so they stay sharp.</p>
+      ${ST.map((g, i) => { const ks = SK.filter(k => k.st === i), dn = ks.filter(k => stat(k.id).lvl >= 3).length;
+        return `<div class="stage"><div class="spread"><h3>Stage ${i + 1} · ${g.name}</h3><span class="small muted">${dn} of ${ks.length} at Fast</span></div><p class="small muted">${g.intro}</p>
+        <div class="sk hd"><span>Skill</span><span>Level</span><span>Median / target</span><span>Right</span><span></span></div>${ks.map(rows).join('')}</div>`; }).join('')}
+    </div></section>
+    <section class="band"><div class="wrap spread"><p class="small muted">Progress ${ref ? 'is saved to your account' : 'is saved in this browser'}.</p><button class="danger sm" data-act="reset">Reset all progress</button></div></section>`;
+}
+
+function drawResults() {
+  if (R.mode === 'sprint') return drawSprintRes();
+  const res = R.res.filter(Boolean), n = res.length, ok = res.filter(r => r.ok).length, fastN = res.filter(r => r.fast).length;
+  const times = res.filter(r => r.ok).map(r => r.ms).sort((a, b) => a - b), med = times.length ? times[Math.floor((times.length - 1) / 2)] : 0;
+  const sid = R.mode === 'train' ? R.sid : null, sk = sid && byId[sid], S = sid && stat(sid), r = rec();
+  let title, sub = '';
+  if (R.mode === 'review') { title = `${R.cleared || 0} cleared, ${P.miss.length} still to clear.`; sub = 'A miss clears once you get it right on time in two separate rounds.'; }
+  else { title = ok === n && med <= sk.t * 1000 ? 'Clean round: every answer right, at target speed.' : `${ok} of ${n} right, median ${secs(med)} against a ${sk.t} s target.`;
+    sub = S.lvl > R.lv0 ? `Level up: ${LV[R.lv0]} → ${LV[S.lvl]}.` : S.lvl === 4 ? 'This skill is Automatic. Keep it there with sprints.' : S.len < 10 ? `Keep going: the level is set from your last 20 answers (${S.len} so far).` : S.acc < .9 ? 'Accuracy first. Read the method on each miss below, then go again.' : 'Accurate. Now push the speed: say the steps in your head, not on paper.'; }
+  const nextBtn = sk && r && r.id !== sid ? `<button class="ghost" data-act="train" data-s="${r.id}">Next: ${r.name}</button>` : '';
+  main.innerHTML = `<section class="hero"><div class="wrap">
+    <p class="kicker">${R.mode === 'review' ? 'Clearing misses' : esc(sk.name)} · round complete</p>
+    <h1>${title}</h1><p class="lead">${sub}</p>
+    <div class="row" style="margin-top:20px">${R.mode === 'review' ? (P.miss.length ? `<button data-act="review">Review the next batch</button>` : '') : `<button data-act="train" data-s="${sid}">Go again</button>`}${nextBtn}<button class="ghost" data-act="home">Back to the path</button></div>
+  </div></section>
+  <section class="band"><div class="wrap"><div class="stats">
+    <div class="stat"><b class="hot">${n ? Math.round(ok / n * 100) : 0}%</b><span>Right</span></div>
+    <div class="stat"><b>${times.length ? secs(med) : '–'}</b><span>Median time${sk ? `, target ${sk.t} s` : ''}</span></div>
+    <div class="stat"><b>${fastN}</b><span>Right and on target</span></div>
+    ${S ? `<div class="stat"><b style="display:flex;gap:10px;align-items:center">${meter(S.lvl)}<span style="font:400 18px var(--sans)">${LV[S.lvl]}</span></b><span>Level now</span></div>` : ''}
+  </div></div></section>
+  <section class="band"><div class="wrap"><h2>Every question</h2>${resTable(R.list.map((q, i) => [q, R.res[i]]).filter(x => x[1]))}</div></section>`;
+}
+function resTable(rows) {
+  return `<div class="tw"><table class="stack"><thead><tr><th>Question</th><th>You</th><th>Answer</th><th>Time</th><th>Result</th></tr></thead><tbody>${rows.map(([q, r]) => `<tr>
+    <td>${esc(q.q)}${r.fast ? '' : `<div class="how">${esc(q.h)}</div>`}</td><td class="m">${r.given ? esc(r.given.replace('-', '−')) : '–'}</td><td class="m">${esc(fmtA(q))}</td><td class="m">${secs(r.ms)}</td>
+    <td class="${r.fast ? 'r-f' : r.ok ? '' : 'r-x'}">${r.fast ? 'On target' : r.ok ? 'Slow' : r.given ? 'Miss' : 'Skipped'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function drawSprintRes() {
+  const res = R.res.filter(Boolean), miss = R.list.map((q, i) => [q, R.res[i]]).filter(x => x[1] && !x[1].ok), times = res.filter(r => r.ok).map(r => r.ms).sort((a, b) => a - b);
+  const med = times.length ? times[Math.floor((times.length - 1) / 2)] : 0, best = P.best[R.scope] || 0;
+  main.innerHTML = `<section class="hero"><div class="wrap">
+    <p class="kicker">Sprint · ${esc(scopeName(R.scope))}</p>
+    <h1>${R.score} right in 60 seconds.</h1>
+    <p class="lead">${R.score > R.prev ? (R.prev ? `New best. Your old best was ${R.prev}.` : 'First sprint on the board. Now beat it.') : `Your best here is ${best}.`}</p>
+    <div class="row" style="margin-top:20px"><button data-act="sprint">Sprint again</button><button class="ghost" data-act="home">Back to the path</button></div>
+  </div></section>
+  <section class="band"><div class="wrap"><div class="stats">
+    <div class="stat"><b class="hot">${R.score}</b><span>Right</span></div>
+    <div class="stat"><b>${res.length - R.score}</b><span>Missed</span></div>
+    <div class="stat"><b>${times.length ? secs(med) : '–'}</b><span>Median time</span></div>
+    <div class="stat"><b>${times.length ? secs(times[0]) : '–'}</b><span>Fastest</span></div>
+  </div></div></section>
+  ${miss.length ? `<section class="band"><div class="wrap"><h2>What you missed</h2>${resTable(miss)}</div></section>` : ''}`;
+}
+
+function drawSprint() {
+  const vals = SCOPES.map(s => P.best[s.k] || 0), mx = Math.max(1, ...vals);
+  main.innerHTML = `<section class="hero"><div class="wrap two"><div>
+      <p class="kicker">Sprint</p><h1>Sixty seconds, as many right as you can.</h1>
+      <p class="lead">Mixed questions against the clock. Sprint answers count toward each skill's level, so a daily sprint doubles as review. Misses go to your review queue.</p>
+      <h3 style="margin-top:24px">What to draw from</h3>
+      <div class="picks">${SCOPES.map(s => `<button class="pick" data-act="scope" data-k="${s.k}" aria-pressed="${s.k === scope}">${esc(s.name)}</button>`).join('')}</div>
+      <button data-act="sprint">Start the sprint</button>
+      <p class="small muted" style="margin-top:10px">Press Enter to start.</p>
+    </div><div class="panel">
+      <p class="small muted">Your bests</p>
+      <div class="bars">${SCOPES.map((s, i) => `<div class="br"><span>${esc(s.name)}</span><div class="tr"><div class="fl" style="width:${vals[i] / mx * 100}%"></div></div><b>${vals[i] || '–'}</b></div>`).join('')}</div>
+      <p class="small muted" style="margin-top:12px">A strong target: 25+ on Fast facts, 15+ on Percentages.</p>
+    </div></div></section>`;
+}
+
+function drawMisses() {
+  const M = P.miss;
+  if (!M.length) { main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker">Misses</p><h1>Nothing to clear.</h1><p class="lead">Any question you miss, or answer at more than twice the target time, lands here. You clear it by getting it right on time in two separate rounds.</p><button data-act="home">Back to the path</button></div></section>`; return; }
+  main.innerHTML = `<section class="hero"><div class="wrap">
+    <p class="kicker">Misses</p><h1>${M.length} question${M.length > 1 ? 's' : ''} to clear.</h1>
+    <p class="lead">These are the exact questions you missed or answered slowly. Get each one right on time in two separate rounds and it drops off.</p>
+    <div class="row" style="margin-top:16px"><button data-act="review">Review ${Math.min(12, M.length)} now</button></div>
+  </div></section>
+  <section class="band"><div class="wrap">${M.map((m, i) => `<div class="mi"><div><div class="meta">${esc(byId[m.s] ? byId[m.s].name : '')} · cleared ${m.b} of 2</div><div class="qq">${esc(m.q)} = ${esc(fmtA(m))}</div></div>
+    <button class="ghost sm" data-act="drop" data-i="${i}" aria-label="Remove from misses">Remove</button><p class="how">${esc(m.h)}</p></div>`).join('')}</div></section>`;
+}
+
+function drawSheet() {
+  const FR = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [1, 6], [5, 6], [1, 7], [2, 7], [1, 8], [3, 8], [5, 8], [7, 8], [1, 9], [1, 11], [1, 12], [1, 16], [1, 20], [1, 25], [1, 40], [1, 50]];
+  const li = (a, c) => `<ul class="rl${c ? ' ' + c : ''}">${a.map(([x, y, z]) => `<li><b>${x}</b><span>${y}${z ? `<code>${z}</code>` : ''}</span></li>`).join('')}</ul>`;
+  main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker">Cheat sheet</p><h1>What to know by heart, so you never compute it.</h1>
+    <p class="lead">Read it once a day until every line is recall. The drills test all of it.</p></div></section>
+  <section class="band"><div class="wrap grid">
+    <div class="sec"><h2>Fractions as percents</h2><div class="fr">${FR.map(([n, d]) => `<div><span>${n}/${d}</span><b>${pctS(n / d * 100)}%</b></div>`).join('')}</div></div>
+    <div class="sec"><h2>Zeros</h2>${li([['K', 'Thousand: 1,000', '3 zeros'], ['M', 'Million: 1,000,000', '6 zeros'], ['B', 'Billion: 1,000,000,000', '9 zeros'], ['T', 'Trillion', '12 zeros'], ['K × K', 'M', 'thousand × thousand = million'], ['K × M', 'B', 'and M × M = T'], ['B ÷ M', 'K', 'and M ÷ K = K'], ['B ÷ K', 'M', '1B ÷ 1K = 1M'], ['Rule', 'Multiply the digits and add the zeros; divide the digits and subtract the zeros.']], 'm')}</div>
+    <div class="sec"><h2>Percent moves</h2>${li([['10%', 'Move the decimal one place left', '10% of 340 = 34'], ['5%', 'Half of 10%', '5% of 340 = 17'], ['1%', 'Move the decimal two places', '1% of 340 = 3.4'], ['Swap', 'x% of y = y% of x', '8% of 25 = 25% of 8 = 2'], ['Change', '(new − old) ÷ old', '80 → 92: 12 ÷ 80 = 15%'], ['Points', 'A plain difference between two percents', '12% → 15% is +3 points, +25%'], ['Reverse', 'Divide by the multiplier', '150 after +25%: 150 ÷ 1.25 = 120'], ['Stacking', 'a + b + a × b ÷ 100', '+10% then +20% = 32%'], ['Revenue', 'Profit ÷ margin', '30 at a 20% margin → 150']])}</div>
+    <div class="sec"><h2>Multiplier shortcuts</h2>${li([['× 5', '× 10 ÷ 2'], ['× 25', '× 100 ÷ 4'], ['× 125', '× 1,000 ÷ 8'], ['× 15', '× 10, plus half'], ['× 9', '× 10, minus once'], ['× 11', '× 10, plus once'], ['× 12', '× 10, plus double'], ['÷ 5', '× 2 ÷ 10'], ['÷ 25', '× 4 ÷ 100'], ['× 52', '× 50, plus × 2'], ['× 365', '× 360, plus × 5']], 'm')}</div>
+    <div class="sec"><h2>Growth</h2>${li([['Rule of 72', 'Years to double ≈ 72 ÷ rate', '2% → 36 · 3% → 24 · 4% → 18 · 6% → 12 · 8% → 9 · 9% → 8 · 12% → 6 · 18% → 4 · 24% → 3'], ['Squares', '1.05² ≈ 1.10 · 1.1² = 1.21 · 1.15² ≈ 1.32 · 1.2² = 1.44 · 1.25² ≈ 1.56 · 1.5² = 2.25'], ['Cubes', '1.1³ ≈ 1.33 · 1.2³ ≈ 1.73']])}</div>
+    <div class="sec"><h2>Time and scale anchors</h2>${li([['Year', '52 weeks · 12 months · 365 days ≈ 360 + 5'], ['Work', 'About 250 working days and 2,000 working hours a year (50 weeks × 40 hours)'], ['Hours', '8,760 in a year · 1,440 minutes in a day'], ['People', 'US about 340M, often rounded to 330M or 300M in cases · world about 8B'], ['Squares', '11² … 25²: 121, 144, 169, 196, 225, 256, 289, 324, 361, 400, 441, 484, 529, 576, 625']])}</div>
+    <div class="sec"><h2>Habits that prevent mistakes</h2>${li([['Units', 'Say the unit with every number: "12 million customers", not "12".'], ['Zeros', 'Count the zeros before you say the answer.'], ['Rounding', 'Round one number up and the other down so the errors cancel, and say how far you rounded.'], ['Check', 'Compare with an anchor: is this bigger than the whole market? More than one per person?'], ['Pace', 'Talk through the setup, then compute in silence. Never compute while explaining.']])}</div>
+  </div></section>`;
+}
+
+const route = () => { const h = location.hash.slice(1); return ['home', 'sprint', 'misses', 'sheet'].includes(h) ? h : 'home'; };
+function render() {
+  cancelAnimationFrame(raf);
+  const rt = route();
+  document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#' + rt && !(R && !R.done) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const mc = $('#mc'); if (mc) mc.textContent = P.miss.length || '';
+  if (R) return R.done ? drawResults() : drawPlay();
+  ({home: drawHome, sprint: drawSprint, misses: drawMisses, sheet: drawSheet})[rt]();
+}
+
+/* ---------- Events ---------- */
+main.addEventListener('click', e => {
+  const k = e.target.closest('[data-k]');
+  if (k && k.closest('.pad')) { press(k.dataset.k); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'train') startTrain(b.dataset.s);
+  else if (a === 'sel') { sel = b.dataset.s; R = null; render(); scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+  else if (a === 'quit') quit();
+  else if (a === 'next') next();
+  else if (a === 'home') { R = null; if (route() !== 'home') location.hash = 'home'; else render(); scrollTo(0, 0); }
+  else if (a === 'sprint') { if (R && R.mode === 'sprint') scope = R.scope; startSprint(); }
+  else if (a === 'scope') { scope = b.dataset.k; render(); }
+  else if (a === 'review') startReview();
+  else if (a === 'drop') { P.miss.splice(+b.dataset.i, 1); save(); render(); }
+  else if (a === 'reset') $('#dlg').showModal();
+});
+$('#dno').addEventListener('click', () => $('#dlg').close());
+$('#dyes').addEventListener('click', () => { P = fresh(); sel = null; save(); $('#dlg').close(); R = null; render(); });
+$('#nav').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (R) { clearTimeout(tm); R = null; } if (a.getAttribute('href') === '#' + route()) { e.preventDefault(); render(); scrollTo(0, 0); } });
+document.querySelector('.brand').addEventListener('click', e => { if (R) { clearTimeout(tm); R = null; } if (route() === 'home') { e.preventDefault(); render(); } });
+addEventListener('hashchange', () => { if (R) { clearTimeout(tm); R = null; } render(); scrollTo(0, 0); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || $('#dlg').open) return;
+  const K = e.key;
+  if (R && !R.done) {
+    let k = null;
+    if (/^\d$/.test(K)) k = K; else if (K === '.') k = '.'; else if (/^[kmb]$/i.test(K)) k = K.toUpperCase(); else if (K === '-' || K === '−') k = '-';
+    else if (K === 'Backspace') k = 'del'; else if (K === 'Enter') k = e.repeat ? null : 'enter'; else if (K === 'Escape') { quit(); return; }
+    if (K === 'Enter' || k) e.preventDefault();
+    if (k) { press(k); const btn = document.querySelector(`.pad [data-k="${k === 'enter' ? 'enter' : k}"]`); if (btn) { btn.classList.add('hit'); setTimeout(() => btn.classList.remove('hit'), 90); } }
+    return;
+  }
+  if (K !== 'Enter' || e.repeat || Date.now() < guard || (document.activeElement && document.activeElement !== document.body)) return;
+  e.preventDefault();
+  if (R && R.done) { if (R.mode === 'train') startTrain(R.sid); else if (R.mode === 'sprint') startSprint(); else if (P.miss.length) startReview(); }
+  else if (route() === 'home') startTrain(sel || (rec() || SK[0]).id);
+  else if (route() === 'sprint') startSprint();
+});
+
+/* ---------- Boot ---------- */
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({P, R: R && !R.done ? R : null, sel, scope}));
+function start(d) {
+  d = d || {};
+  if (d.P && d.P.v === 1 && (d.P.updated || 0) >= (P.updated || 0)) P = Object.assign(fresh(), d.P);
+  if (d.sel && byId[d.sel]) sel = d.sel;
+  if (d.scope) scope = d.scope;
+  if (d.R && d.R.list && d.R.list.length) { R = d.R; resume(); } else render();
+  sync();
+}
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+}
+</script>
+</body>
+</html>
