@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Case math gym</title>
-<meta name="claude:search" content="A mental math training game for consulting case interviews. You work through 23 skills in five stages, from times tables and zeros to percentages, estimation and chained case math, answering timed questions on a calculator-style keypad while each skill's level rises from Learning to Automatic. It also has a 60-second sprint, a review queue of missed questions and a cheat sheet of fractions, zeros and percent shortcuts. White pages with hairline rules, square keys and IBM Plex type, like a consulting slide deck.">
+<meta name="claude:search" content="A mental math training game for consulting case interviews. You work through 23 skills in five stages, from times tables and zeros to percentages, estimation and chained case math. You answer questions on a calculator-style keypad while a stopwatch runs, then read a step-by-step solution before moving on, and each skill's level rises from Learning to Automatic. It also has a 60-second sprint, a review queue of missed questions and a cheat sheet of fractions, zeros and percent shortcuts. White pages with hairline rules, square keys and IBM Plex type, like a consulting slide deck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -26,8 +26,8 @@ code{font-family:var(--mono);overflow-wrap:anywhere}
 .scroll{overflow-x:auto}
 .muted{color:var(--soft)}
 .small{font-size:14px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.spread{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.spread{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
 
 /* Shell bar */
 claude-header,.bar{display:flex;align-items:stretch;height:48px;background:var(--shell);color:#f4f4f4;position:sticky;top:0;z-index:5;border-bottom:1px solid #393939;padding:0 max(16px,env(safe-area-inset-left,0px));--claude-color:#f4f4f4;--claude-background:transparent;--claude-radius:0;--claude-height:48px;--claude-font-family:var(--sans)}
@@ -53,7 +53,9 @@ button.link:hover{color:var(--acc);background:none;text-decoration:underline}
 button.pick{background:transparent;color:var(--ink);border:1px solid var(--rule2);min-height:44px;padding:0 14px;font:400 14px var(--sans);margin:0 -1px -1px 0}
 button.pick:hover{background:var(--layer)}
 button.pick[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);position:relative}
-button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+details summary{cursor:pointer;color:var(--acc);font-size:14px;font-weight:500;padding:8px 0;list-style-position:inside}
+details summary:hover{text-decoration:underline}
 
 /* Page heads: action titles, like a slide */
 .hero{padding:36px 0 40px;border-bottom:1px solid var(--rule)}
@@ -61,25 +63,33 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .band+.band{border-top:1px solid var(--rule)}
 .kicker{font-size:14px;color:var(--soft);margin-bottom:10px}
 .lead{font-size:17px;color:var(--soft);max-width:60ch}
-.two{display:grid;gap:40px;grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:start}
+.two{display:grid;gap:40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr);gap:28px}}
 .method{list-style:none;padding:0;margin:20px 0;border-top:1px solid var(--rule);counter-reset:m}
 .method li{counter-increment:m;display:grid;grid-template-columns:2em minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--rule)}
 .method li::before{content:counter(m);font:400 15px var(--mono);color:var(--acc)}
-.ex{border-left:3px solid var(--acc);background:var(--accs);padding:10px 14px;margin:0 0 20px}
-.ex b{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
-.ex code{font-size:16px}
-.panel{background:var(--layer);border-top:2px solid var(--ink);padding:22px 24px 8px}
-.sample{font:400 clamp(34px,5.4vw,56px)/1.1 var(--mono);margin:6px 0 2px;overflow-wrap:anywhere}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));border-top:1px solid var(--rule);margin-top:22px}
+.mini div{padding:10px 12px 8px 0;border-bottom:1px solid var(--rule)}
+.mini span{display:block;font-size:13px;color:var(--soft)}
+.mini b{font:400 18px/1.3 var(--mono);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini small{font:400 13px var(--sans);color:var(--soft)}
+.panel{background:var(--layer);border-top:2px solid var(--ink);padding:20px 24px 16px}
+.panel h3{margin:0 0 4px}
+.exq{font:400 clamp(24px,3vw,32px)/1.2 var(--mono);margin:4px 0 8px;overflow-wrap:anywhere}
+.exa{font-size:15px;margin:4px 0 0}
+.exa b{font:500 17px var(--mono);color:var(--acc)}
+.panel .ex+.ex{border-top:1px solid var(--rule2);margin-top:16px;padding-top:16px}
+.try{border-top:2px solid var(--ink);margin-top:22px;padding-top:14px}
+.sample{font:400 clamp(30px,4.6vw,48px)/1.1 var(--mono);margin:6px 0 4px;overflow-wrap:anywhere}
 .sample.w{font:500 clamp(20px,2.4vw,26px)/1.3 var(--sans)}
-.sample-a{font:400 clamp(22px,3vw,30px)/1.2 var(--mono);color:var(--acc);margin-bottom:20px}
-.pst{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--rule2)}
-.pst div{padding:12px 0;border-bottom:1px solid var(--rule)}
-.pst div:nth-child(odd){padding-right:12px;border-right:1px solid var(--rule)}
-.pst div:nth-child(even){padding-left:14px}
-.pst span{display:block;font-size:13px;color:var(--soft)}
-.pst b{font:400 20px/1.3 var(--mono);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pst small{font:400 13px var(--sans);color:var(--soft)}
+.sample-a{font:400 clamp(22px,3vw,30px)/1.2 var(--mono);color:var(--acc);margin:4px 0 6px}
+
+/* Worked steps */
+.steps{list-style:none;padding:0;margin:6px 0 10px;counter-reset:s;border-top:1px solid var(--rule)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:1.9em minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--rule);font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}
+.steps li::before{content:counter(s);font:400 14px/1.6 var(--mono);color:var(--acc)}
+.alt{font-size:15px;color:var(--soft);margin:0 0 12px;border-left:3px solid var(--rule2);padding:2px 0 2px 12px}
+.alt b{color:var(--ink);font-weight:600}
 
 /* Key figures */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));border-top:1px solid var(--rule)}
@@ -114,11 +124,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .dots{display:flex;gap:3px;margin:12px 0 22px}
 .dots i{flex:1;height:6px;background:var(--layer2)}
 .dots i.f{background:var(--acc)}
-.dots i.s{background:var(--rule2)}
 .dots i.x{background:var(--red)}
 .dots i.c{background:var(--ink)}
 .pg{display:grid;gap:32px;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:start}
-@media(max-width:900px){.pg{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:900px){.pg{grid-template-columns:minmax(0,1fr);gap:18px}.pg.rev .padw{display:none}}
 .tag{font-size:13px;color:var(--soft);min-height:20px;margin:0}
 .q{font:400 clamp(40px,7vw,72px)/1.1 var(--mono);margin:4px 0 18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .q.q2{font-size:clamp(30px,4.4vw,48px)}
@@ -126,24 +135,23 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .tb{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .tbar{flex:1;height:4px;background:var(--layer2)}
 .tbar i{display:block;height:100%;width:0;background:var(--ink)}
-.tb.over .tbar i{background:var(--red)}
-.tb.over #tt{color:var(--red)}
-#tt,.clock{font:400 14px var(--mono);min-width:4.5em;text-align:right}
-.clock{font-size:32px;min-width:0}
+.tb.past .tbar i{background:var(--rule2)}
+#tt{font:400 15px var(--mono);min-width:4em;text-align:right}
+.tb small{font-size:13px;color:var(--soft);white-space:nowrap}
+.clock{font:400 32px var(--mono)}
 .ans{font:400 clamp(30px,5vw,44px)/1.2 var(--mono);background:var(--layer);border-bottom:2px solid var(--rule2);padding:10px 16px;min-height:1.75em;display:flex;align-items:center}
 .ans.ok{border-bottom-color:var(--acc);background:var(--accs)}
 .ans.no{border-bottom-color:var(--red);background:var(--reds)}
 .caret{display:inline-block;width:2px;height:1em;background:var(--ink);margin-left:3px;animation:blink 1s steps(1) infinite}
 .ans.ok .caret,.ans.no .caret{display:none}
 @keyframes blink{50%{opacity:0}}
-.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
-.fb{min-height:64px;margin-top:14px}
-.fb p{margin:0 0 6px}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0;min-height:21px}
+.fb{margin-top:14px}
+.fb>p:first-child{font-size:18px;margin:0 0 4px}
 .fb .ok{color:var(--acc);font-weight:600}
 .fb .no{color:var(--red);font-weight:600}
-.fb .slow{font-weight:600}
-.how{font:400 15px/1.45 var(--mono);border-left:3px solid var(--rule2);padding:6px 12px;background:var(--layer);margin:6px 0 10px}
-.fb .no~.how{border-left-color:var(--red)}
+.fb .sh{font-size:14px;color:var(--soft);margin:12px 0 0}
+.fb .no~.steps{border-top-color:var(--red)}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule2);border:1px solid var(--rule2)}
 .pad button{min-height:58px;padding:0;justify-content:center;background:var(--bg);color:var(--ink);border:0;font:400 24px var(--mono);touch-action:manipulation;text-align:center}
 .pad button:hover{background:var(--layer)}
@@ -153,6 +161,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .pad .ent{grid-column:span 3;background:var(--acc);color:var(--on);font:500 17px var(--sans)}
 .pad .ent:hover,.pad .ent.hit{background:var(--acc2)}
 .kb{font-size:13px;color:var(--faint);margin:10px 0 0}
+.tog{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--soft);margin-top:8px;min-height:44px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--acc);margin:0;flex:none}
 @media(max-width:900px){.kb{display:none}.pad button{min-height:54px}}
 @media(hover:none){.kb{display:none}}
 
@@ -162,9 +172,10 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;font-size:13px;border-bottom:1px solid var(--ink)}
 td.m{font-family:var(--mono);font-size:15px}
-td .how{font-size:14px;margin:6px 0 0}
+td .steps li{font-size:15px}
 td.r-f{color:var(--acc);font-weight:600}
 td.r-x{color:var(--red);font-weight:600}
+td:first-child{min-width:16em}
 
 /* Bars */
 .bars{border-top:1px solid var(--rule)}
@@ -190,15 +201,15 @@ td.r-x{color:var(--red);font-weight:600}
 .rl.m li b{font:400 15px var(--mono)}
 
 /* Misses */
-.mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--rule)}
 .mi .qq{font:400 20px var(--mono)}
-.mi .how{grid-column:1/-1;margin:4px 0 0}
+.mi .wk{grid-column:1/-1}
 .mi .meta{font-size:13px;color:var(--soft)}
 
 dialog{border:0;border-top:2px solid var(--red);padding:24px;max-width:440px;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgb(22 22 22 / .6)}
 @media(prefers-reduced-motion:reduce){.caret{animation:none}*{scroll-behavior:auto!important}}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;font:400 13px var(--sans);color:var(--soft)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:14px}td:first-child{min-width:0}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;font:400 13px var(--sans);color:var(--soft)}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -230,7 +241,32 @@ const sig = n => +(+n).toPrecision(3);
 const pctS = v => Number.isInteger(clean(v * 100)) ? cm(v, 2) : cm(v, 1);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const secs = ms => (ms / 1000).toFixed(1) + ' s';
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const toFrac = x => { let d = 1; while (Math.abs(x * d - Math.round(x * d)) > 1e-9 && d < 1e6) d *= 10; const n = Math.round(x * d), g = gcd(n, d); return [n / g, d / g]; };
+const zs = n => n === 1 ? '1 zero' : n + ' zeros';
 const ZH = 'Type K, M or B instead of zeros: 1.2M, 450K';
+
+/* Shared explanations */
+const pctSteps = (p, b) => { const a = clean(p * b / 100), t = clean(b / 10), o = clean(b / 100);
+  if (p === 12.5) return [`12.5% is 1/8, so divide by 8: halve three times.`, `${big(b)} → ${big(b / 2)} → ${big(b / 4)} → ${big(a)}`];
+  if (p === 2.5) return [`10% of ${big(b)} is ${big(t)} (move the decimal one place left).`, `2.5% is a quarter of 10%: ${big(t)} ÷ 4 = ${big(a)}`];
+  if (p === 0.5) return [`1% of ${big(b)} is ${big(o)} (move the decimal two places left).`, `0.5% is half of 1%: ${big(a)}`];
+  if (p < 5 || p === 8) return [`1% of ${big(b)} is ${big(o)} (move the decimal two places left).`, `${p}% is ${p} × 1%: ${p} × ${big(o)} = ${big(a)}`];
+  if (p === 50) return [`50% is half: ${big(b)} ÷ 2 = ${big(a)}`];
+  if (p === 25) return [`25% is a quarter, so halve twice: ${big(b)} → ${big(b / 2)} → ${big(a)}`];
+  if (p === 75) return [`75% is three quarters. A quarter of ${big(b)} is ${big(b / 4)} (halve twice).`, `Three of those: 3 × ${big(b / 4)} = ${big(a)}`];
+  const s = [`10% of ${big(b)} is ${big(t)} (move the decimal one place left).`];
+  if (p === 5) s.push(`5% is half of 10%: ${big(a)}`);
+  else if (p === 10) s.push(`So 10% is ${big(a)}`);
+  else if (p % 10) { const k = Math.floor(p / 10); s.push(`${p}% = ${k === 1 ? '10%' : k + ' × 10%'} + 5%, and 5% is half of 10% = ${big(t / 2)}`, `${k === 1 ? big(t) : `${k} × ${big(t)} = ${big(k * t)}`}, plus ${big(t / 2)} = ${big(a)}`); }
+  else s.push(`${p}% is ${p / 10} × 10%: ${p / 10} × ${big(t)} = ${big(a)}`);
+  return s; };
+const fracSteps = (n, d) => { const v = n / d * 100;
+  if (n === d) return [`${n}/${d} = 1, which is 100%`];
+  if (100 % d === 0) return [`Make the bottom 100: multiply top and bottom by ${100 / d}.`, `${n}/${d} = ${n * 100 / d}/100 = ${pctS(v)}%`];
+  const u = 100 / d, ex = Number.isInteger(clean(u * 100)), us = ex ? cm(u, 4) : cm(u, 2);
+  if (n === 1) return [`1/${d} = 100 ÷ ${d} = ${ex ? us : '≈ ' + pctS(u)}%. Worth knowing by heart.`];
+  return [`Start from the one you know: 1/${d} = ${us}%.`, `${n}/${d} is ${n} of those: ${n} × ${us}% ${ex ? '=' : '≈'} ${pctS(v)}%`]; };
 
 /* ---------- The curriculum ---------- */
 const ST = [
@@ -244,191 +280,236 @@ const ST = [
 const SK = [
 {id: 'add', st: 0, name: 'Adding', t: 2.5,
  why: 'Summing segments, cost lines and revenue streams without breaking stride.',
- steps: ['Add the tens first, then the ones.', 'If the ones digit is 6 to 9, round up and take back: + 38 is + 40 − 2.'],
- ex: '47 + 38 = 47 + 40 − 2 = 85',
+ steps: ['Add the tens first, then the ones.', 'If the ones digit is 6 to 9, round up to the next ten, add that, then take back the extra.'],
+ ex: [{q: '47 + 38', a: '85', w: ['38 is close to 40, so add 40 instead and fix it after.', '47 + 40 = 87', 'You added 2 too many (40 − 38 = 2), so take them back: 87 − 2 = 85']}],
  gen() { const a = Math.random() < .3 ? rnd(120, 890) : rnd(12, 89); let b = rnd(12, 89); if (b % 10 === 0) b++;
-  const o = b % 10, t = b - o;
-  const h = o >= 6 ? `${cm(a)} + ${t + 10} − ${10 - o} = ${cm(a + t + 10)} − ${10 - o} = ${cm(a + b)}` : `${cm(a)} + ${t} + ${o} = ${cm(a + t)} + ${o} = ${cm(a + b)}`;
-  return {q: `${cm(a)} + ${b}`, a: a + b, h}; }},
+  const o = b % 10, t = b - o, r = t + 10, q = `${cm(a)} + ${b}`;
+  if (o >= 6) return {q, a: a + b, w: [`${b} is close to ${r}, so add ${r} instead and fix it after.`, `${cm(a)} + ${r} = ${cm(a + r)}`, `You added ${10 - o} too many (${r} − ${b} = ${10 - o}), so take them back: ${cm(a + r)} − ${10 - o} = ${cm(a + b)}`], alt: `Split ${b} into ${t} + ${o}: ${cm(a)} + ${t} = ${cm(a + t)}, then + ${o} = ${cm(a + b)}`};
+  return {q, a: a + b, w: [`Split ${b} into ${t} and ${o}.`, `Add the tens first: ${cm(a)} + ${t} = ${cm(a + t)}`, `Then the ones: ${cm(a + t)} + ${o} = ${cm(a + b)}`]}; }},
 {id: 'sub', st: 0, name: 'Subtracting', t: 2.5,
  why: 'Profit is revenue minus cost, and every gap to a target is a subtraction.',
- steps: ['From 100 or 1,000: take each digit from 9, and the last one from 10.', 'Otherwise round the number you take away up to the next ten, then add the difference back.'],
- ex: '100 − 37 → 63   ·   83 − 47 = 83 − 50 + 3 = 36',
+ steps: ['Round the number you take away up to the next ten, subtract that, then add back the extra.', 'From 100 or 1,000: take each digit from 9, and the last one from 10.'],
+ ex: [{q: '83 − 47', a: '36', w: ['47 is close to 50, so take away 50 and fix it after.', '83 − 50 = 33', 'You took away 3 too many (50 − 47 = 3), so add them back: 33 + 3 = 36']},
+      {q: '100 − 37', a: '63', w: ['Taking away from 100: subtract each digit from 9, and the last digit from 10.', 'Tens: 9 − 3 = 6', 'Ones: 10 − 7 = 3', 'Read the digits off: 63. Check: 63 + 37 = 100']}],
  gen() { if (Math.random() < .35) { const k = Math.random() < .4, base = k ? 1000 : 100; let x = k ? rnd(110, 890) : rnd(11, 89); if (x % 10 === 0) x++;
-   return {q: `${cm(base)} − ${x}`, a: base - x, h: `Each digit to 9, the last to 10: ${x} → ${base - x}`}; }
+   const ds = String(x).split('').map(Number), nm = k ? ['Hundreds', 'Tens', 'Ones'] : ['Tens', 'Ones'];
+   return {q: `${cm(base)} − ${x}`, a: base - x, w: [`Taking away from ${cm(base)}: subtract each digit from 9, and the last digit from 10.`, ...ds.map((d, i) => i < ds.length - 1 ? `${nm[i]}: 9 − ${d} = ${9 - d}` : `${nm[i]}: 10 − ${d} = ${10 - d}`), `Read the digits off: ${base - x}. Check: ${base - x} + ${x} = ${cm(base)}`]}; }
   const a = Math.random() < .3 ? rnd(150, 980) : rnd(41, 99); let b = rnd(12, Math.min(89, a - 11)); if (b % 10 === 0) b++;
-  const o = b % 10, t = b - o;
-  const h = o >= 6 ? `${cm(a)} − ${t + 10} + ${10 - o} = ${cm(a - t - 10)} + ${10 - o} = ${cm(a - b)}` : `${cm(a)} − ${t} − ${o} = ${cm(a - t)} − ${o} = ${cm(a - b)}`;
-  return {q: `${cm(a)} − ${b}`, a: a - b, h}; }},
+  const o = b % 10, t = b - o, r = t + 10, q = `${cm(a)} − ${b}`;
+  if (o >= 6) return {q, a: a - b, w: [`${b} is close to ${r}, so take away ${r} and fix it after.`, `${cm(a)} − ${r} = ${cm(a - r)}`, `You took away ${10 - o} too many (${r} − ${b} = ${10 - o}), so add them back: ${cm(a - r)} + ${10 - o} = ${cm(a - b)}`], alt: `Count up from ${b}: to ${r} is ${10 - o}, then ${r} to ${cm(a)} is ${cm(a - r)}. ${10 - o} + ${cm(a - r)} = ${cm(a - b)}`};
+  return {q, a: a - b, w: [`Split ${b} into ${t} and ${o}.`, `Take away the tens: ${cm(a)} − ${t} = ${cm(a - t)}`, `Then the ones: ${cm(a - t)} − ${o} = ${cm(a - b)}`], alt: `Check by adding back: ${cm(a - b)} + ${b} = ${cm(a)}`}; }},
 {id: 'times', st: 0, name: 'Times tables to 12', t: 1.5,
- why: 'Every larger product is built from these. They have to be recall, not calculation.',
- steps: ['Memorise the grid to 12 × 12. Speed comes from recall.', 'Stuck? Rebuild from 10: 7 × 8 = 7 × 10 − 7 × 2.'],
- ex: '7 × 8 = 56   ·   12 × 7 = 70 + 14 = 84',
+ why: 'Every larger product is built from these. In the end they have to be recall, not calculation.',
+ steps: ['Aim to know the grid to 12 × 12 by heart.', 'Until then, rebuild from × 10: 7 × 8 = 7 × 10 − 7 × 2.'],
+ ex: [{q: '7 × 8', a: '56', w: ['Start from an easy one: 7 × 10 = 70.', '8 is 2 less than 10, so take away 7 × 2 = 14.', '70 − 14 = 56', 'Memory hook: 5, 6, 7, 8 → 56 = 7 × 8.']}],
  gen() { const H = [3, 4, 6, 7, 8, 9, 12]; let a, b; if (Math.random() < .7) { a = pk(H); b = pk(H); } else { a = rnd(2, 12); b = rnd(2, 12); }
-  const m = Math.max(a, b), s = Math.min(a, b); let h = `${a} × ${b} = ${a * b}`;
-  if (m >= 6 && m <= 9) h += `   (${s} × 10 − ${s} × ${10 - m} = ${s * 10} − ${s * (10 - m)})`;
-  else if (m > 10) h += `   (${s} × 10 + ${s} × ${m - 10} = ${s * 10} + ${s * (m - 10)})`;
-  return {q: `${a} × ${b}`, a: a * b, h}; }},
+  const m = Math.max(a, b), s = Math.min(a, b), p = a * b; let w;
+  if (m === 10) w = [`× 10: put a zero on the end. ${s} → ${p}`];
+  else if (m >= 6 && m <= 9) w = [`Start from an easy one: ${s} × 10 = ${s * 10}.`, `${m} is ${10 - m} less than 10, so take away ${s} × ${10 - m} = ${s * (10 - m)}.`, `${s * 10} − ${s * (10 - m)} = ${p}`];
+  else if (m > 10) w = [`Start from an easy one: ${s} × 10 = ${s * 10}.`, `${m} is 10 + ${m - 10}, so add ${s} × ${m - 10} = ${s * (m - 10)}.`, `${s * 10} + ${s * (m - 10)} = ${p}`];
+  else if (m === 5) w = [`× 5 is half of × 10: ${s} × 10 = ${s * 10}, and half of that is ${p}.`];
+  else if (m === 4) w = [`× 4 is double, then double again: ${s} → ${2 * s} → ${p}.`];
+  else if (m === 3) w = [`× 3 is double plus one more: ${2 * s} + ${s} = ${p}.`];
+  else w = [`× 2 is double: ${s} + ${s} = ${p}.`];
+  w.push(`The goal is to recall ${a} × ${b} = ${p} without rebuilding it.`);
+  return {q: `${a} × ${b}`, a: p, w}; }},
 {id: 'by5', st: 0, name: 'Shortcuts: × 5, × 15, × 25, ÷ 5', t: 3,
  why: 'Prices, percentages and unit counts are full of 5s, 15s and 25s. Each one hides an easier move.',
- steps: ['× 5 is × 10 ÷ 2, and × 50 is × 100 ÷ 2.', '× 25 is × 100 ÷ 4, and × 125 is × 1,000 ÷ 8.', '÷ 5 is × 2 ÷ 10, ÷ 25 is × 4 ÷ 100, and × 15 is × 10 plus half.'],
- ex: '36 × 25 = 3,600 ÷ 4 = 900',
- gen() { const t = pk(['x5', 'x25', 'x50', 'd5', 'd25', 'x125', 'x15']); let x, q, a, h;
-  if (t === 'x5') { x = rnd(14, 198); a = x * 5; q = `${x} × 5`; h = `${x} × 10 ÷ 2 = ${cm(x * 10)} ÷ 2 = ${cm(a)}`; }
-  else if (t === 'x25') { x = rnd(12, 96); a = x * 25; q = `${x} × 25`; h = `${x} ÷ 4 × 100 = ${cm(x / 4)} × 100 = ${cm(a)}`; }
-  else if (t === 'x50') { x = rnd(14, 198); a = x * 50; q = `${x} × 50`; h = `${x} × 100 ÷ 2 = ${cm(x * 100)} ÷ 2 = ${cm(a)}`; }
-  else if (t === 'd5') { x = rnd(12, 490); a = x / 5; q = `${x} ÷ 5`; h = `${x} × 2 ÷ 10 = ${cm(x * 2)} ÷ 10 = ${cm(a)}`; }
-  else if (t === 'd25') { x = 5 * rnd(6, 180); a = x / 25; q = `${cm(x)} ÷ 25`; h = `${cm(x)} × 4 ÷ 100 = ${cm(x * 4)} ÷ 100 = ${cm(a)}`; }
-  else if (t === 'x125') { x = 8 * rnd(2, 12); a = x * 125; q = `${x} × 125`; h = `${x} ÷ 8 × 1,000 = ${x / 8} × 1,000 = ${cm(a)}`; }
-  else { x = 2 * rnd(6, 49); a = x * 15; q = `${x} × 15`; h = `${x} × 10, plus half of that = ${cm(x * 10)} + ${cm(x * 5)} = ${cm(a)}`; }
-  return {q, a, h}; }},
+ steps: ['× 5 is × 10 then halve; × 50 is × 100 then halve.', '× 25 is × 100 then ÷ 4; × 125 is ÷ 8 then × 1,000.', '÷ 5 is × 2 then ÷ 10; ÷ 25 is × 4 then ÷ 100; × 15 is × 10 plus half of that.'],
+ ex: [{q: '36 × 25', a: '900', w: ['25 is 100 ÷ 4, so × 25 is the same as × 100, then ÷ 4.', '36 × 100 = 3,600', '3,600 ÷ 4: halve to 1,800, halve again to 900']},
+      {q: '68 × 5', a: '340', w: ['5 is 10 ÷ 2, so × 5 is the same as × 10, then halve.', '68 × 10 = 680', 'Half of 680 = 340']}],
+ gen() { const t = pk(['x5', 'x25', 'x50', 'd5', 'd25', 'x125', 'x15']); let x, q, a, w;
+  if (t === 'x5') { x = rnd(14, 198); a = x * 5; q = `${x} × 5`; w = [`5 is 10 ÷ 2, so × 5 is the same as × 10, then halve.`, `${x} × 10 = ${cm(x * 10)}`, `Half of ${cm(x * 10)} = ${cm(a)}`]; }
+  else if (t === 'x25') { x = rnd(12, 96); a = x * 25; q = `${x} × 25`; w = [`25 is 100 ÷ 4, so × 25 is the same as × 100, then ÷ 4.`, `${x} × 100 = ${cm(x * 100)}`, `${cm(x * 100)} ÷ 4: halve to ${cm(x * 50)}, halve again to ${cm(a)}`]; }
+  else if (t === 'x50') { x = rnd(14, 198); a = x * 50; q = `${x} × 50`; w = [`50 is 100 ÷ 2, so × 50 is the same as × 100, then halve.`, `${x} × 100 = ${cm(x * 100)}`, `Half of ${cm(x * 100)} = ${cm(a)}`]; }
+  else if (t === 'd5') { x = rnd(12, 490); a = x / 5; q = `${x} ÷ 5`; w = [`Dividing by 5 is the same as doubling, then dividing by 10 (because 5 = 10 ÷ 2).`, `Double: ${x} × 2 = ${cm(x * 2)}`, `÷ 10 (move the decimal one place left): ${cm(a)}`]; }
+  else if (t === 'd25') { x = 5 * rnd(6, 180); a = x / 25; q = `${cm(x)} ÷ 25`; w = [`Dividing by 25 is the same as × 4, then ÷ 100 (because 25 = 100 ÷ 4).`, `× 4 (double twice): ${cm(x)} → ${cm(x * 2)} → ${cm(x * 4)}`, `÷ 100 (move the decimal two places left): ${cm(a)}`]; }
+  else if (t === 'x125') { x = 8 * rnd(2, 12); a = x * 125; q = `${x} × 125`; w = [`125 is 1,000 ÷ 8, so × 125 is the same as ÷ 8, then × 1,000.`, `${x} ÷ 8 = ${x / 8}`, `${x / 8} × 1,000 = ${cm(a)}`]; }
+  else { x = 2 * rnd(6, 49); a = x * 15; q = `${x} × 15`; w = [`15 is 10 + 5, and × 5 is half of × 10. So take × 10 and add half of it.`, `${x} × 10 = ${cm(x * 10)}`, `Half of ${cm(x * 10)} is ${cm(x * 5)}`, `${cm(x * 10)} + ${cm(x * 5)} = ${cm(a)}`]; }
+  return {q, a, w}; }},
 {id: 'x1d', st: 0, name: 'Any number × one digit', t: 3,
  why: 'Price × volume with a single-digit price, and the first step of every bigger product.',
- steps: ['Split the big number into parts: 47 = 40 + 7.', 'Multiply each part and add: 40 × 6 + 7 × 6.'],
- ex: '47 × 6 = 240 + 42 = 282',
+ steps: ['Split the big number into parts: 47 = 40 + 7.', 'Multiply each part, then add: 40 × 6 + 7 × 6.'],
+ ex: [{q: '47 × 6', a: '282', w: ['Split 47 into 40 and 7.', '40 × 6: 4 × 6 = 24, add the zero → 240', '7 × 6 = 42', 'Add them: 240 + 42 = 282']}],
  gen() { const three = Math.random() < .25; let a = three ? rnd(110, 990) : rnd(13, 98); if (a % 10 === 0) a++; const b = rnd(3, 9);
-  const o = three ? a % 100 : a % 10, t = a - o;
-  return {q: `${a} × ${b}`, a: a * b, h: `${t} × ${b} + ${o} × ${b} = ${cm(t * b)} + ${o * b} = ${cm(a * b)}`}; }},
+  const o = three ? a % 100 : a % 10, t = a - o, sc = three ? 100 : 10;
+  const w = [`Split ${a} into ${t} and ${o}.`, `${t} × ${b}: ${t / sc} × ${b} = ${t / sc * b}, add ${three ? 'two zeros' : 'the zero'} → ${cm(t * b)}`,
+    three && o >= 10 ? `${o} × ${b}: ${o - o % 10} × ${b} = ${(o - o % 10) * b}, plus ${o % 10} × ${b} = ${(o % 10) * b} → ${o * b}` : `${o} × ${b} = ${o * b}`, `Add them: ${cm(t * b)} + ${o * b} = ${cm(a * b)}`];
+  if (!three && o >= 7) return {q: `${a} × ${b}`, a: a * b, w, alt: `Round up: ${t + 10} × ${b} = ${(t + 10) * b}, then take off ${10 - o} × ${b} = ${(10 - o) * b} → ${a * b}`};
+  return {q: `${a} × ${b}`, a: a * b, w}; }},
 {id: 'x2d', st: 0, name: 'Two digits × two digits', t: 6,
  why: 'Exact two-digit products come up less than you fear, but the split keeps you steady when they do.',
- steps: ['Split the smaller number into tens and ones.', 'Multiply both parts, then add. Say each partial result out loud.'],
- ex: '23 × 14 = 23 × 10 + 23 × 4 = 230 + 92 = 322',
- gen() { let a = rnd(12, 49), b = rnd(11, 29); if (a % 10 === 0) a++; if (b % 10 === 0) b++; const o = b % 10, t = b - o;
-  return {q: `${a} × ${b}`, a: a * b, h: `${a} × ${t} + ${a} × ${o} = ${cm(a * t)} + ${a * o} = ${cm(a * b)}`}; }},
+ steps: ['Split the smaller number into tens and ones.', 'Multiply the other number by each part, then add. Say each partial result out loud.'],
+ ex: [{q: '23 × 14', a: '322', w: ['Split 14 into 10 and 4, and multiply 23 by each part.', '23 × 10 = 230', '23 × 4: 20 × 4 = 80, 3 × 4 = 12 → 92', 'Add: 230 + 92 = 322']}],
+ gen() { let a = rnd(12, 49), b = rnd(11, 29); if (a % 10 === 0) a++; if (b % 10 === 0) b++; const o = b % 10, t = b - o, at = a - a % 10;
+  const w = [`Split ${b} into ${t} and ${o}, and multiply ${a} by each part.`, t === 10 ? `${a} × 10 = ${a * 10}` : `${a} × ${t}: ${a} × ${t / 10} = ${a * t / 10}, add the zero → ${cm(a * t)}`, `${a} × ${o}: ${at} × ${o} = ${at * o}, ${a % 10} × ${o} = ${(a % 10) * o} → ${a * o}`, `Add: ${cm(a * t)} + ${a * o} = ${cm(a * b)}`];
+  if (o >= 8) return {q: `${a} × ${b}`, a: a * b, w, alt: `Round up: ${a} × ${t + 10} = ${cm(a * (t + 10))}, then take off ${a} × ${10 - o} = ${a * (10 - o)} → ${cm(a * b)}`};
+  return {q: `${a} × ${b}`, a: a * b, w}; }},
 
 {id: 'zmul', st: 1, name: 'Multiplying with zeros', t: 3, hint: ZH,
  why: 'A dropped zero is the most common case-math error. This habit fixes it for good.',
- steps: ['Split each number into digits and zeros: 300 is 3 with 2 zeros.', 'Multiply the digits, add up the zeros.', 'Name the result: 3 zeros is K, 6 is M, 9 is B.'],
- ex: '300 × 4,000: 3 × 4 = 12, 5 zeros → 1,200,000 = 1.2M',
+ steps: ['Split each number into digits and zeros: 300 is 3 with 2 zeros.', 'Multiply the digits, add up the zeros, then put the zeros back.', 'Name the result: 3 zeros is K, 6 is M, 9 is B.'],
+ ex: [{q: '300 × 4,000', a: '1.2M', w: ['Split off the zeros: 300 is 3 with 2 zeros; 4,000 is 4 with 3 zeros.', 'Multiply the digits: 3 × 4 = 12', 'Add the zeros: 2 + 3 = 5', 'Put them back: 12 followed by 5 zeros = 1,200,000', 'Say it in units: 1,200,000 is 1.2 million, so 1.2M']}],
  gen() { const d1 = pk([2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 25]), d2 = pk([2, 3, 4, 5, 6, 7, 8, 9]); let z1 = rnd(1, 4), z2 = rnd(1, 4); while (z1 + z2 < 3) z2++;
   const A = d1 * 10 ** z1, B = d2 * 10 ** z2, ans = A * B, f = Math.random() < .5 ? cm : big;
-  return {q: `${f(A)} × ${f(B)}`, a: ans, h: `${d1} × ${d2} = ${d1 * d2}, then ${z1 + z2} zeros → ${both(ans)}`}; }},
+  const show = (X, d, z) => f(X) === cm(X) ? `${cm(X)} is ${d} with ${zs(z)}` : `${f(X)} = ${cm(X)}, which is ${d} with ${zs(z)}`;
+  const w = [`Split off the zeros. ${show(A, d1, z1)}; ${show(B, d2, z2)}.`, `Multiply the digits: ${d1} × ${d2} = ${d1 * d2}`, `Add the zeros: ${z1} + ${z2} = ${z1 + z2}`, `Put them back: ${d1 * d2} followed by ${zs(z1 + z2)} = ${cm(ans)}`];
+  if (big(ans) !== cm(ans)) w.push(`Say it in units: ${cm(ans)} = ${big(ans)}`);
+  return {q: `${f(A)} × ${f(B)}`, a: ans, w}; }},
 {id: 'zdiv', st: 1, name: 'Dividing with zeros', t: 4, hint: ZH,
  why: 'Revenue per customer, cost per unit, breakeven volume: all of them are big ÷ small.',
- steps: ['Write both numbers as digits and zeros.', 'Divide the digits, subtract the zeros.', 'Check: your answer × the divisor should give back the number you started with.'],
- ex: '2.4M ÷ 600: 24 ÷ 6 = 4; zeros 5 − 2 = 3 → 4,000',
+ steps: ['Write both numbers as digits and zeros.', 'Divide the digits, subtract the zeros, then put the remaining zeros back.', 'Check: your answer × the divisor should give back the number you started with.'],
+ ex: [{q: '2.4M ÷ 600', a: '4,000', w: ['Write 2.4M out: 2,400,000, which is 24 with 5 zeros. 600 is 6 with 2 zeros.', 'Divide the digits: 24 ÷ 6 = 4', 'Subtract the zeros: 5 − 2 = 3', 'Put them back: 4 followed by 3 zeros = 4,000', 'Check: 4,000 × 600 = 2,400,000 = 2.4M']}],
  gen() { const qd = pk([2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 25]), dv = pk([2, 3, 4, 5, 6, 8, 12, 25]), za = rnd(0, 4), zd = rnd(1, 3);
   const P = qd * dv, div = dv * 10 ** zd, ans = qd * 10 ** za, dvd = P * 10 ** (za + zd), f = Math.random() < .6 ? big : cm;
-  return {q: `${f(dvd)} ÷ ${f(div)}`, a: ans, h: `Digits: ${P} ÷ ${dv} = ${qd}. Zeros: ${za + zd} after the ${P}, minus ${zd} → ${za}. Answer ${both(ans)}`}; }},
+  const show = (X, d, z) => f(X) === cm(X) ? `${cm(X)} is ${d} with ${zs(z)}` : `${f(X)} = ${cm(X)}, which is ${d} with ${zs(z)}`;
+  return {q: `${f(dvd)} ÷ ${f(div)}`, a: ans, w: [`Split off the zeros. ${show(dvd, P, za + zd)}; ${show(div, dv, zd)}.`, `Divide the digits: ${P} ÷ ${dv} = ${qd}`, `Subtract the zeros: ${za + zd} − ${zd} = ${za}`,
+    za ? `Put them back: ${qd} followed by ${zs(za)} = ${both(ans)}` : `No zeros left over, so the answer is ${qd}`, `Check: ${big(ans)} × ${f(div)} = ${f(dvd)}`]}; }},
 {id: 'units', st: 1, name: 'Converting K, M and B', t: 2.5,
  why: 'Exhibits mix thousands, millions and billions. Converting on sight keeps you from mixing them.',
- steps: ['Each step from K to M to B is a factor of 1,000: move the decimal three places.', 'Bigger unit to smaller: multiply. Smaller to bigger: divide.'],
- ex: '1.5B = 1,500M   ·   450K = 0.45M',
- gen() { const E = {K: 3, M: 6, B: 9}, W = {K: 'thousand', M: 'million', B: 'billion'}, [f, to] = pk([['B', 'M'], ['M', 'K'], ['K', 'M'], ['M', 'B'], ['n', 'M'], ['n', 'K'], ['n', 'B']]); let v, a, q, h;
-  if (f === 'n') { v = rnd(11, 999) * 10 ** (to === 'B' ? rnd(6, 8) : to === 'M' ? rnd(3, 6) : rnd(1, 4)); a = clean(v / 10 ** E[to]); q = `${cm(v)} in ${to}`; h = `÷ ${cm(10 ** E[to])}, so move the decimal ${E[to]} places: ${cm(a, 6)} ${to}`; }
+ steps: ['Each step from K to M to B is a factor of 1,000: move the decimal three places.', 'Bigger unit to smaller (B → M): multiply. Smaller to bigger (K → M): divide.'],
+ ex: [{q: '1.5B in M', a: '1,500', w: ['1 billion = 1,000 million, so B → M means × 1,000.', '1.5 × 1,000 = 1,500 (move the decimal three places right)', 'So 1.5B = 1,500M']},
+      {q: '450K in M', a: '0.45', w: ['It takes 1,000 thousands to make 1 million, so K → M means ÷ 1,000.', '450 ÷ 1,000 = 0.45 (move the decimal three places left)', 'So 450K = 0.45M']}],
+ gen() { const E = {K: 3, M: 6, B: 9}, W = {K: 'thousand', M: 'million', B: 'billion'}, [f, to] = pk([['B', 'M'], ['M', 'K'], ['K', 'M'], ['M', 'B'], ['n', 'M'], ['n', 'K'], ['n', 'B']]); let v, a, q, w;
+  if (f === 'n') { v = rnd(11, 999) * 10 ** (to === 'B' ? rnd(6, 8) : to === 'M' ? rnd(3, 6) : rnd(1, 4)); a = clean(v / 10 ** E[to]); q = `${cm(v)} in ${to}`;
+   w = [`1 ${W[to]} is ${cm(10 ** E[to])}: a 1 with ${E[to]} zeros. So divide by that.`, `Move the decimal ${E[to]} places left: ${cm(v)} → ${cm(a, 6)}`, `So ${cm(v)} = ${cm(a, 6)}${to}`]; }
   else { const down = E[f] > E[to]; v = down ? (Math.random() < .5 ? rnd(11, 99) / 10 : rnd(101, 999) / 100) : rnd(2, 2400); a = clean(v * 10 ** (E[f] - E[to]));
-   q = Math.random() < .3 ? `${cm(v)} ${W[f]} in ${W[to]}s` : `${cm(v)}${f} in ${to}`; h = `${f} → ${to} is ${down ? '×' : '÷'} 1,000: ${cm(v)} ${down ? '×' : '÷'} 1,000 = ${cm(a, 6)}`; }
-  return {q, a, h, u: ' ' + to, hint: `Answer as a plain number of ${to}`}; }},
+   q = Math.random() < .3 ? `${cm(v)} ${W[f]} in ${W[to]}s` : `${cm(v)}${f} in ${to}`;
+   w = down ? [`1 ${W[f]} = 1,000 ${W[to]}s, so going from ${f} to ${to} you multiply by 1,000.`, `${cm(v)} × 1,000 = ${cm(a, 6)} (move the decimal three places right)`, `So ${cm(v)}${f} = ${cm(a, 6)}${to}`]
+     : [`It takes 1,000 ${W[f]}s to make 1 ${W[to]}, so going from ${f} to ${to} you divide by 1,000.`, `${cm(v)} ÷ 1,000 = ${cm(a, 6)} (move the decimal three places left)`, `So ${cm(v)}${f} = ${cm(a, 6)}${to}`]; }
+  return {q, a, w, u: ' ' + to, hint: `Answer as a plain number of ${to}`}; }},
 {id: 'smul', st: 1, name: 'Price × big volume', t: 4, hint: ZH,
  why: 'Revenue is price × volume, and the volume is usually in millions.',
- steps: ['Multiply the leading numbers and keep the unit.', 'Roll the unit up when you pass 1,000: 1,000M is 1B.'],
- ex: '$25 × 400M = 10,000M = 10B',
+ steps: ['Set the unit aside and multiply the numbers.', 'Put the unit back. If you pass 1,000 of a unit, move up one: 1,000M is 1B.'],
+ ex: [{q: '$25 × 400M units', a: '10B', w: ['Set the M aside and multiply the numbers: 25 × 400.', '25 × 4 = 100, then add the two zeros from 400 → 10,000', 'Put the unit back: 10,000M', '1,000M is 1B, so 10,000M = 10B']}],
  gen() { const a = pk([0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.2, 1.5, 2.5, 4, 12, 15, 20, 25, 40, 75, 120, 250]), m = pk([2, 3, 4, 5, 6, 8, 12, 15, 20, 25, 40, 60, 80, 120, 150, 250, 300, 400, 600, 800]);
   let [U, f] = pk([['K', 1e3], ['M', 1e6], ['B', 1e9]]); if (a >= 40 && U === 'B') { U = 'M'; f = 1e6; }
-  const ans = clean(a * m * f), q = a >= 4 ? `$${cm(a)} × ${m}${U} units` : `${cm(a)} × ${m}${U}`;
-  return {q, a: ans, h: `${cm(a)} × ${m} = ${cm(a * m)}, still in ${U} → ${big(ans)}`}; }},
+  const ans = clean(a * m * f), am = clean(a * m), q = a >= 4 ? `$${cm(a)} × ${m}${U} units` : `${cm(a)} × ${m}${U}`;
+  const dec = !Number.isInteger(a), A = dec ? clean(a * 10) : a, mz = String(m).match(/0*$/)[0].length, mm = m / 10 ** mz;
+  let s2 = `${cm(A)} × ${mm} = ${cm(A * mm)}` + (mz ? `, then add ${zs(mz)} from ${m} → ${cm(A * m)}` : '');
+  if (dec) s2 = `${cm(a)} has a decimal, so work with ${cm(A)} and divide by 10 at the end. ${s2}, ÷ 10 = ${cm(am)}`;
+  const w = [`Set the ${U} aside and multiply the numbers: ${cm(a)} × ${m}.`, s2, `Put the unit back: ${cm(am)}${U}`];
+  if (am >= 1000) w.push(`That's more than 1,000${U}, so move up a unit: ${big(ans)}`);
+  else if (`${cm(am)}${U}` !== big(ans)) w.push(`Written out: ${cm(am)}${U} = ${cm(ans)}`);
+  return {q, a: ans, w}; }},
 
 {id: 'divf', st: 2, name: 'Division facts', t: 1.5,
  why: 'Your tables in reverse. Instant recall here is what makes long division painless.',
- steps: ['Read 72 ÷ 8 as "8 times what is 72?"', 'Answer from the table. Don\'t compute.'],
- ex: '72 ÷ 8 = 9, because 8 × 9 = 72',
- gen() { const a = rnd(2, 12), b = rnd(2, 12); return {q: `${a * b} ÷ ${a}`, a: b, h: `${a} × ${b} = ${a * b}`}; }},
+ steps: ['Read 72 ÷ 8 as "8 times what makes 72?"', 'Answer from the table rather than computing.'],
+ ex: [{q: '72 ÷ 8', a: '9', w: ['Ask: 8 times what makes 72?', 'You know 8 × 9 = 72, so 72 ÷ 8 = 9', 'If it doesn\'t come: 8 × 10 = 80, which is one 8 too many, so the answer is 10 − 1 = 9']}],
+ gen() { const a = rnd(2, 12), b = rnd(2, 12), w = [`Ask: ${a} times what makes ${a * b}?`, `${a} × ${b} = ${a * b}, so ${a * b} ÷ ${a} = ${b}`];
+  if (a >= 6 && b !== 10) w.push(b < 10 ? `If it doesn't come: ${a} × 10 = ${a * 10}, which is ${a * (10 - b)} too much. That's ${10 - b} × ${a}, so the answer is 10 − ${10 - b} = ${b}` : `If it doesn't come: ${a} × 10 = ${a * 10}. The ${a * b - a * 10} left over is ${b - 10} more ${a}s, so 10 + ${b - 10} = ${b}`);
+  return {q: `${a * b} ÷ ${a}`, a: b, w}; }},
 {id: 'ddec', st: 2, name: 'Division with decimals', t: 4,
  why: 'Per-unit numbers rarely divide evenly. You need the decimal, fast.',
- steps: ['Pull out the biggest whole multiple first.', 'Turn the remainder into a fraction you know: 3/12 = 0.25.'],
- ex: '63 ÷ 12 = 60 ÷ 12 + 3 ÷ 12 = 5 + 0.25 = 5.25',
+ steps: ['Pull out as many whole times as fit.', 'Turn the remainder into a fraction you know: 3/12 = 1/4 = 0.25.'],
+ ex: [{q: '63 ÷ 12', a: '5.25', w: ['How many whole 12s fit in 63? 12 × 5 = 60, so 5.', 'Left over: 63 − 60 = 3, which is 3/12.', 'Simplify: 3/12 = 1/4 = 0.25', 'Add: 5 + 0.25 = 5.25']}],
  gen() { let d, n; if (Math.random() < .7) { d = pk([2, 4, 5, 8, 20, 25, 40, 50, 16]); do n = rnd(d + 1, d * 12); while (n % d === 0); }
   else { d = pk([6, 12, 15]); do n = 3 * rnd(Math.ceil((d + 1) / 3), d * 4); while (n % d === 0); }
-  const w = Math.floor(n / d), r = n - w * d, a = n / d;
-  return {q: `${n} ÷ ${d}`, a, h: `${n} = ${w * d} + ${r} → ${w} + ${r}/${d} = ${w} + ${cm(r / d, 4)} = ${cm(a, 4)}`}; }},
+  const k = Math.floor(n / d), r = n - k * d, a = n / d, g = gcd(r, d), p = r / g, qq = d / g;
+  const U = {2: '0.5', 4: '0.25', 5: '0.2', 8: '0.125', 10: '0.1', 16: '0.0625', 20: '0.05', 25: '0.04', 40: '0.025', 50: '0.02'}[qq];
+  return {q: `${n} ÷ ${d}`, a, w: [`How many whole ${d}s fit in ${n}? ${d} × ${k} = ${k * d}, so ${k}.`, `Left over: ${n} − ${k * d} = ${r}, which is ${r}/${d}.`,
+    (g > 1 ? `Simplify: ${r}/${d} = ${p}/${qq}. ` : '') + (p === 1 ? `1/${qq} = ${U}` : `1/${qq} = ${U}, so ${p}/${qq} = ${p} × ${U} = ${cm(p / qq, 4)}`), `Add: ${k} + ${cm(r / d, 4)} = ${cm(a, 4)}`]}; }},
 {id: 'frac', st: 2, name: 'Fractions as percents', t: 2, u: '%', tol: {abs: .05}, hint: 'Answer in %. One decimal is enough.',
  why: 'If you know 3/8 is 37.5%, a lot of division turns into lookup.',
- steps: ['Learn the unit fractions: 1/6 = 16.7%, 1/7 = 14.3%, 1/8 = 12.5%, 1/9 = 11.1%, 1/12 = 8.3%.', 'Multiply up for the rest: 3/8 = 3 × 12.5% = 37.5%.'],
- ex: '5/6 = 5 × 16.7% ≈ 83.3%',
+ steps: ['Learn the unit fractions: 1/6 = 16.7%, 1/7 = 14.3%, 1/8 = 12.5%, 1/9 = 11.1%, 1/12 = 8.3%.', 'Multiply up for the rest: 3/8 = 3 × 12.5% = 37.5%.', 'If the bottom divides into 100, scale it to 100: 3/20 = 15/100 = 15%.'],
+ ex: [{q: '5/6 as a %', a: '83.3%', w: ['Start from the one you know: 1/6 = 16.67%.', '5/6 is five of those: 5 × 16.67% ≈ 83.3%', 'Shorter: 5/6 = 1 − 1/6 = 100% − 16.7% = 83.3%']}],
  gen() { const [n, d] = pk([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [1, 7], [2, 7], [3, 7], [1, 8], [3, 8], [5, 8], [7, 8], [1, 9], [2, 9], [4, 9], [1, 11], [1, 12], [5, 12], [7, 12], [1, 16], [3, 16], [1, 20], [3, 20], [1, 25], [3, 40]]);
-  const v = n / d * 100;
-  return {q: `${n}/${d} as a %`, a: v, h: n === 1 ? `1/${d} = ${pctS(v)}%` : `1/${d} = ${pctS(100 / d)}%, × ${n} = ${pctS(v)}%`}; }},
+  const v = n / d * 100, o = {q: `${n}/${d} as a %`, a: v, w: fracSteps(n, d)};
+  if (n === d - 1 && n > 1) o.alt = `Shorter: ${n}/${d} = 1 − 1/${d} = 100% − ${pctS(100 / d)}% = ${pctS(v)}%`;
+  return o; }},
 {id: 'dest', st: 2, name: 'Estimating division', t: 6, tol: {rel: .02}, hint: 'Estimate. Within 2% counts as right.',
  why: 'Messy divisions need a fast, close answer, not an exact one.',
- steps: ['Find an easy multiple near the number: 7 × 50 = 350.', 'Divide the leftover by the divisor and adjust.', 'Three significant figures is plenty.'],
- ex: '340 ÷ 7: 7 × 50 = 350, −10 left, −10 ÷ 7 ≈ −1.4 → ≈ 48.6',
+ steps: ['Find an easy multiple near the number: 7 × 50 = 350.', 'Work out how far off you are, and divide that by the divisor.', 'Adjust. Three significant figures is plenty.'],
+ ex: [{q: '340 ÷ 7', a: '≈ 48.6', w: ['Find an easy multiple of 7 near 340: 7 × 50 = 350.', '340 is 10 less than 350.', '10 ÷ 7 is a bit more than 1, about 1.4.', 'So 50 − 1.4 ≈ 48.6', 'Check: 7 × 48.6 ≈ 340']}],
  gen() { const b = Math.random() < .6 ? rnd(6, 19) : rnd(21, 89); let a; do a = rnd(100, 999) * (Math.random() < .3 ? 10 : 1); while (a % b === 0 || a / b < 3);
-  const v = a / b, an = v >= 20 ? Math.round(v / 5) * 5 : v >= 5 ? Math.round(v) : Math.round(v * 2) / 2, base = clean(b * an), d = clean(a - base);
-  const h = d === 0 ? `${b} × ${cm(an)} = ${cm(a)}` : `${b} × ${cm(an)} = ${cm(base)}; ${d > 0 ? '+' : '−'}${cm(Math.abs(d))} left over, ÷ ${b} ≈ ${d > 0 ? '+' : '−'}${cm(Math.abs(d / b), 1)} → ≈ ${cm(sig(v))}`;
-  return {q: `${cm(a)} ÷ ${b}`, a: v, h}; }},
+  const v = a / b, an = v >= 20 ? Math.round(v / 5) * 5 : v >= 5 ? Math.round(v) : Math.round(v * 2) / 2, base = clean(b * an), d = clean(a - base), s0 = `Find an easy multiple of ${b} near ${cm(a)}: ${b} × ${cm(an)} = ${cm(base)}.`;
+  const w = d === 0 ? [s0, `That's exactly ${cm(a)}, so the answer is ${cm(an)}`]
+    : [s0, `${cm(a)} is ${cm(Math.abs(d))} ${d > 0 ? 'more' : 'less'} than that.`, `${cm(Math.abs(d))} ÷ ${b} ≈ ${cm(Math.abs(d / b), 1)}: that's how many ${b}s ${d > 0 ? 'to add' : 'to take off'}.`, `So ${cm(an)} ${d > 0 ? '+' : '−'} ${cm(Math.abs(d / b), 1)} ≈ ${cm(sig(v))}`];
+  return {q: `${cm(a)} ÷ ${b}`, a: v, w, alt: `Check: ${b} × ${cm(sig(v))} ≈ ${cm(b * sig(v), 0)}, close to ${cm(a)}`}; }},
 
 {id: 'pof', st: 3, name: 'Percent of a number', t: 3, hint: ZH,
  why: 'Margins, shares, penetration, tax: percent-of is the most common move in a case.',
- steps: ['10% moves the decimal one place left. 5% is half of that, 1% is two places.', 'Build the rest from those: 35% = 3 × 10% + 5%.', 'Swap when it\'s easier: 8% of 25 = 25% of 8.'],
- ex: '35% of 80: 10% = 8 → 24 + 4 = 28',
- gen() { let p, b, a, h;
-  if (Math.random() < .2) { p = pk([4, 8, 12, 16, 24, 28, 36, 44, 48]); b = pk([25, 50, 75]); a = clean(p * b / 100); return {q: `${p}% of ${b}`, a, h: `Swap them: ${p}% of ${b} = ${b}% of ${p} = ${cm(a)}`}; }
+ steps: ['10% moves the decimal one place left. 5% is half of that. 1% moves it two places.', 'Build the rest from those: 35% = 3 × 10% + 5%.', 'Swap when it\'s easier: 8% of 25 = 25% of 8.'],
+ ex: [{q: '35% of 80', a: '28', w: ['10% of 80 is 8 (move the decimal one place left).', '35% = 3 × 10% + 5%, and 5% is half of 10% = 4', '3 × 8 = 24, plus 4 = 28']},
+      {q: '8% of 25', a: '2', w: ['Swap them: 8% of 25 is the same as 25% of 8.', '25% is a quarter: 8 ÷ 4 = 2']}],
+ gen() { let p, b, a;
+  if (Math.random() < .2) { p = pk([4, 8, 12, 16, 24, 28, 36, 44, 48]); b = pk([25, 50, 75]); a = clean(p * b / 100);
+   return {q: `${p}% of ${b}`, a, w: [`Swap them: ${p}% of ${b} is the same as ${b}% of ${p}, which is easier.`, b === 75 ? `75% is three quarters. A quarter of ${p} is ${p / 4}, × 3 = ${cm(a)}` : `${b}% is ${b === 25 ? 'a quarter' : 'a half'}: ${p} ÷ ${b === 25 ? 4 : 2} = ${cm(a)}`]}; }
   p = pk([10, 20, 30, 40, 5, 15, 25, 35, 45, 60, 75, 12.5, 1, 2, 3, 4, 8, 0.5, 2.5]);
   b = p === 12.5 ? 8 * rnd(3, 40) : p === 2.5 ? 40 * rnd(2, 30) : p === 0.5 ? 200 * rnd(1, 30) : (p < 5 || p === 8) ? 50 * rnd(2, 40) : 20 * rnd(2, 48);
   if (Math.random() < .3) b *= pk([1e3, 1e6]);
-  a = clean(p * b / 100); const t = clean(b / 10), o = clean(b / 100);
-  if (p === 12.5) h = `12.5% = 1/8: ${big(b)} ÷ 8 = ${big(a)}`;
-  else if (p === 2.5) h = `10% = ${big(t)}, a quarter of that = ${big(a)}`;
-  else if (p === 0.5) h = `1% = ${big(o)}, half of that = ${big(a)}`;
-  else if (p < 5 || p === 8) h = `1% = ${big(o)}, × ${p} = ${big(a)}`;
-  else if (p === 5) h = `10% = ${big(t)}, half of that = ${big(a)}`;
-  else { const k = Math.floor(p / 10); h = `10% = ${big(t)} → ${k} × ${big(t)}${p % 10 ? ` + half of ${big(t)}` : ''} = ${big(a)}`; }
-  return {q: `${p}% of ${big(b)}`, a, h}; }},
+  a = clean(p * b / 100); const o = {q: `${p}% of ${big(b)}`, a, w: pctSteps(p, b)};
+  if (p === 20) o.alt = `20% is a fifth: ${big(b)} ÷ 5 = ${big(a)}`;
+  if (p === 4) o.alt = `Or swap: 4% of ${big(b)} = ${big(b)}% of 4, or ${big(b)} ÷ 25`;
+  return o; }},
 {id: 'pup', st: 3, name: 'Growing and cutting by a percent', t: 4, hint: ZH,
  why: 'Projecting next year\'s revenue, or a cost after a cut.',
- steps: ['Find the change, then add or subtract it.', 'Or multiply by 1 + the growth: +15% is × 1.15, −35% is × 0.65.'],
- ex: '240 up 15%: 10% = 24, 5% = 12 → 240 + 36 = 276',
+ steps: ['Find the change (the percent of the number), then add it on or take it off.', 'Or multiply in one go: +15% is × 1.15, −35% is × 0.65.'],
+ ex: [{q: '240 grows 15%', a: '276', w: ['First find 15% of 240.', '10% of 240 is 24, and 5% is half of that, 12. So 15% = 36', 'Add it on: 240 + 36 = 276', 'In one step: 240 × 1.15 = 276']}],
  gen() { const up = Math.random() < .6, p = pk(up ? [5, 10, 15, 20, 25, 30, 40, 50, 12.5] : [5, 10, 15, 20, 25, 30, 35, 40, 50]);
   let b = p === 12.5 ? 8 * rnd(3, 40) : 20 * rnd(2, 48); if (Math.random() < .3) b *= pk([1e3, 1e6]);
   const d = clean(b * p / 100), a = clean(up ? b + d : b - d), [n, v] = pk(up ? [['Revenue', 'grows'], ['Price', 'rises'], ['Volume', 'grows'], ['Cost', 'rises']] : [['Cost', 'falls'], ['Price', 'is cut'], ['Volume', 'drops'], ['Revenue', 'falls']]);
-  return {q: `${n} of ${big(b)} ${v} ${p}%. New ${n.toLowerCase()}?`, a, h: `${p}% of ${big(b)} = ${big(d)}; ${big(b)} ${up ? '+' : '−'} ${big(d)} = ${big(a)}   (same as × ${cm(1 + (up ? p : -p) / 100, 3)})`}; }},
+  return {q: `${n} of ${big(b)} ${v} ${p}%. New ${n.toLowerCase()}?`, a, w: [`First find ${p}% of ${big(b)}.`, ...pctSteps(p, b), `${up ? 'Add it on' : 'Take it off'}: ${big(b)} ${up ? '+' : '−'} ${big(d)} = ${big(a)}`],
+    alt: `In one step: ${up ? '+' : '−'}${p}% means × ${cm(1 + (up ? p : -p) / 100, 3)}, and ${big(b)} × ${cm(1 + (up ? p : -p) / 100, 3)} = ${big(a)}`}; }},
 {id: 'pwhat', st: 3, name: 'What percent is it?', t: 3.5, u: '%', tol: {abs: .06}, hint: 'Answer in %: 25 for 25%',
  why: 'Margin, market share, conversion: part ÷ whole, as a percent.',
- steps: ['Write it as a fraction and simplify: 45/180 = 1/4.', 'Read the percent off your fraction table.'],
- ex: '45 of 180 = 1/4 = 25%',
+ steps: ['Write it as a fraction, part over whole, and simplify.', 'Read the percent off your fraction table, or scale the bottom to 100.'],
+ ex: [{q: '45 is what % of 180?', a: '25%', w: ['Write it as a fraction: 45/180.', 'Simplify: both divide by 45 → 1/4.', '1/4 = 25%']}],
  gen() { const [n, d] = pk([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 8], [3, 8], [5, 8], [1, 10], [3, 10], [7, 10], [1, 20], [3, 20], [7, 20], [9, 20], [1, 3], [2, 3], [1, 6], [1, 25], [2, 25], [3, 25], [6, 25]]);
   const k = rnd(2, 30), sc = Math.random() < .25 ? pk([1e3, 1e6]) : 1, part = n * k * sc, whole = d * k * sc, v = n / d * 100, f = rnd(0, 2);
   const q = f === 0 ? `${big(part)} is what % of ${big(whole)}?` : f === 1 ? `Profit ${big(part)} on revenue ${big(whole)}. Margin?` : `Sales of ${big(part)} in a ${big(whole)} market. Share?`;
-  return {q, a: v, h: `${big(part)} / ${big(whole)} = ${n}/${d} = ${pctS(v)}%`}; }},
+  const w = [sc > 1 ? `Write it as a fraction and cancel the shared zeros: ${big(part)}/${big(whole)} = ${n * k}/${d * k}` : `Write it as a fraction, part over whole: ${n * k}/${d * k}`, `Simplify: divide top and bottom by ${k} → ${n}/${d}`, ...fracSteps(n, d)];
+  return {q, a: v, w}; }},
 {id: 'pchg', st: 3, name: 'Percent change', t: 4, u: '%', tol: {abs: .06},
  why: 'Growth and decline, plus the trap interviewers love: percent versus percentage points.',
  steps: ['Change ÷ starting value. Always divide by where you started.', 'A margin going from 12% to 15% is +3 points, but +25%.'],
- ex: '80 → 92: +12 ÷ 80 = 15%',
- gen() { if (Math.random() < .25) { const m1 = pk([8, 12, 16, 20, 24, 40]), f = pk([1.25, 1.5, 0.75]), m2 = m1 * f, dd = Math.abs(m2 - m1);
-   if (Math.random() < .5) return {q: `Margin moves from ${m1}% to ${m2}%. Change in percentage points?`, a: dd, u: ' pts', h: `Points are a plain difference: ${m2} − ${m1} → ${dd} points`};
-   const g = Math.abs(f - 1) * 100; return {q: `Margin moves from ${m1}% to ${m2}%. ${f > 1 ? 'Growth' : 'Decline'} in %?`, a: g, h: `${dd} points ÷ ${m1} = ${cm(g)}%, not ${dd}%`}; }
+ ex: [{q: '80 → 92: growth %?', a: '15%', w: ['Find the change: 92 − 80 = 12.', 'Divide by where you started, 80: 12/80.', 'Simplify: 12/80 = 3/20', 'Make the bottom 100: 3/20 = 15/100 = 15%']},
+      {q: 'Margin 12% → 15%', a: '+3 points, +25%', w: ['In points it\'s a plain difference: 15 − 12 = 3 points.', 'As a percent change: 3 ÷ 12 = 1/4 = 25%.', 'Same move, two answers. Say which one you mean.']}],
+ gen() { if (Math.random() < .25) { const m1 = pk([8, 12, 16, 20, 24, 40]), f = pk([1.25, 1.5, 0.75]), m2 = m1 * f, dd = Math.abs(m2 - m1), g = Math.abs(f - 1) * 100, gg = gcd(dd, m1);
+   if (Math.random() < .5) return {q: `Margin moves from ${m1}% to ${m2}%. Change in percentage points?`, a: dd, u: ' pts', w: [`Percentage points are a plain difference between two percents.`, `${m2} − ${m1} = ${m2 - m1}, so the margin is ${f > 1 ? 'up' : 'down'} ${dd} points.`], alt: `As a percent change it would be ${dd} ÷ ${m1} = ${cm(g)}%, a different number. Don't mix them up.`};
+   return {q: `Margin moves from ${m1}% to ${m2}%. ${f > 1 ? 'Growth' : 'Decline'} in %?`, a: g, w: [`The change in points: ${m2} − ${m1} = ${m2 - m1}.`, `Percent change = change ÷ start: ${dd}/${m1}`, `Simplify: ${dd / gg}/${m1 / gg}`, ...fracSteps(dd / gg, m1 / gg), `So it's ${dd} points, but a ${cm(g)}% ${f > 1 ? 'increase' : 'decrease'}.`]}; }
   const up = Math.random() < .65, p = pk(up ? [5, 10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75, 100, 2, 4, 8] : [5, 10, 12.5, 15, 20, 25, 30, 40, 50, 60, 75, 2, 4, 8]);
-  let b = p === 12.5 ? 8 * rnd(3, 30) : (p === 2 || p === 4 || p === 8) ? 50 * rnd(2, 20) : 20 * rnd(2, 40); if (Math.random() < .25) b *= pk([1e3, 1e6]);
-  const d = clean(b * p / 100), n = clean(up ? b + d : b - d);
+  const b0 = p === 12.5 ? 8 * rnd(3, 30) : (p === 2 || p === 4 || p === 8) ? 50 * rnd(2, 20) : 20 * rnd(2, 40), sc = Math.random() < .25 ? pk([1e3, 1e6]) : 1, b = b0 * sc;
+  const d0 = clean(b0 * p / 100), d = clean(d0 * sc), n = clean(up ? b + d : b - d), g = gcd(d0, b0), fn = d0 / g, fd = b0 / g;
   const q = up ? `${pk(['Sales', 'Revenue', 'Users', 'Volume'])} went from ${big(b)} to ${big(n)}. Growth in %?` : `${pk(['Costs', 'Sales', 'Share price', 'Headcount'])} fell from ${big(b)} to ${big(n)}. Decline in %?`;
-  return {q, a: p, h: `Change ${big(d)} ÷ start ${big(b)} = ${cm(p)}%`}; }},
+  const w = [up ? `Find the change: ${big(n)} − ${big(b)} = ${big(d)}` : `Find the drop: ${big(b)} − ${big(n)} = ${big(d)}`, `Divide by where you started, ${big(b)}: ${big(d)}/${big(b)}${sc > 1 ? ` = ${d0}/${b0}` : ''}`];
+  if (g > 1) w.push(`Simplify: ${fn}/${fd}`);
+  w.push(...fracSteps(fn, fd));
+  return {q, a: p, w, alt: `Trap: dividing by the new value (${big(n)}) gives ${pctS(d / n * 100)}%. Always divide by where you started.`}; }},
 {id: 'prev', st: 3, name: 'Working backwards', t: 5, hint: ZH,
  why: 'Backing out last year\'s number, the pre-discount price, or revenue from profit.',
- steps: ['Divide by the multiplier. Don\'t subtract the percent.', 'After +25%, ÷ 1.25. After 20% off, ÷ 0.8.', 'Revenue = profit ÷ margin.'],
- ex: '150 after +25%: 150 ÷ 1.25 = 120 (not 112.5)',
+ steps: ['Divide by the multiplier. Don\'t subtract the percent.', 'After +25%, divide by 1.25 (that\'s ÷ 5, then × 4). After 20% off, divide by 0.8.', 'Revenue = profit ÷ margin.'],
+ ex: [{q: '150 after a 25% increase. Before?', a: '120', w: ['A 25% increase multiplies by 1.25, so undo it by dividing by 1.25.', '1.25 is 5/4, so ÷ 1.25 means ÷ 5, then × 4.', '150 ÷ 5 = 30; 30 × 4 = 120', 'Not 150 − 25% = 112.5: the 25% was taken on the original 120, not on 150.']}],
  gen() { const t = rnd(0, 2);
-  if (t === 0) { const g = pk([10, 20, 25, 50, 5, 15, 40]), o = 20 * rnd(2, 40) * (Math.random() < .25 ? 1e3 : 1), n = clean(o * (1 + g / 100));
-   return {q: `After a ${g}% increase it is ${big(n)}. What was it before?`, a: o, h: `${big(n)} ÷ ${cm(1 + g / 100, 2)} = ${big(o)}, not ${big(clean(n * (1 - g / 100)))}`}; }
-  if (t === 1) { const d = pk([10, 20, 25, 40, 50, 30, 75]), o = 20 * rnd(2, 40) * (Math.random() < .25 ? 1e3 : 1), n = clean(o * (1 - d / 100));
-   return {q: `After ${d}% off, the price is ${big(n)}. Original price?`, a: o, h: `${big(n)} ÷ ${cm(1 - d / 100, 2)} = ${big(o)}`}; }
-  const m = pk([10, 20, 25, 40, 50, 5, 12.5, 8]), rev = (m === 12.5 ? 8 : m === 8 ? 25 : 20) * rnd(2, 40) * (Math.random() < .4 ? 1e6 : 1), P = clean(rev * m / 100);
-  return {q: `Profit is ${big(P)} at a ${m}% margin. Revenue?`, a: rev, h: `${big(P)} ÷ ${m}% = ${big(P)} × ${cm(100 / m, 2)} = ${big(rev)}`}; }},
+  if (t === 0) { const g = pk([10, 20, 25, 50, 5, 15, 40]), o = 20 * rnd(2, 40) * (Math.random() < .25 ? 1e3 : 1), n = clean(o * (1 + g / 100)), m = cm(1 + g / 100, 2), [fn, fd] = toFrac(1 + g / 100);
+   return {q: `After a ${g}% increase it is ${big(n)}. What was it before?`, a: o, w: [`A ${g}% increase multiplies by ${m}. Undo it by dividing by ${m}.`, `${m} is ${fn}/${fd}, so ÷ ${m} means ÷ ${fn}, then × ${fd}.`, `${big(n)} ÷ ${fn} = ${big(n / fn)}; × ${fd} = ${big(o)}`],
+    alt: `Trap: ${big(n)} − ${g}% = ${big(clean(n * (1 - g / 100)))} is wrong, because the ${g}% was taken on the original, smaller number.`}; }
+  if (t === 1) { const d = pk([10, 20, 25, 40, 50, 30, 75]), o = 20 * rnd(2, 40) * (Math.random() < .25 ? 1e3 : 1), n = clean(o * (1 - d / 100)), m = cm(1 - d / 100, 2), [fn, fd] = toFrac(1 - d / 100);
+   return {q: `After ${d}% off, the price is ${big(n)}. Original price?`, a: o, w: [`After ${d}% off you pay ${100 - d}% of the original, so the price is ${m} × the original.`, fn === 1 ? `Undo it by dividing by ${m}. ${m} is 1/${fd}, so that means × ${fd}.` : `Undo it by dividing by ${m}. ${m} is ${fn}/${fd}, so that means ÷ ${fn}, then × ${fd}.`, fn === 1 ? `${big(n)} × ${fd} = ${big(o)}` : `${big(n)} ÷ ${fn} = ${big(n / fn)}; × ${fd} = ${big(o)}`],
+    alt: `Check: ${d}% of ${big(o)} is ${big(o * d / 100)}, and ${big(o)} − ${big(o * d / 100)} = ${big(n)}`}; }
+  const m = pk([10, 20, 25, 40, 50, 5, 12.5, 8]), rev = (m === 12.5 ? 8 : m === 8 ? 25 : 20) * rnd(2, 40) * (Math.random() < .4 ? 1e6 : 1), P = clean(rev * m / 100), [fn, fd] = toFrac(m / 100);
+  return {q: `Profit is ${big(P)} at a ${m}% margin. Revenue?`, a: rev, w: [`Margin = profit ÷ revenue, so revenue = profit ÷ margin.`, fn === 1 ? `${m}% is 1/${fd}, so dividing by ${m}% means multiplying by ${fd}.` : `${m}% is ${fn}/${fd}, so dividing by ${m}% means ÷ ${fn}, then × ${fd}.`, fn === 1 ? `${big(P)} × ${fd} = ${big(rev)}` : `${big(P)} ÷ ${fn} = ${big(P / fn)}; × ${fd} = ${big(rev)}`],
+   alt: `Check: ${m}% of ${big(rev)} = ${big(P)}`}; }},
 {id: 'grow', st: 3, name: 'Growth and compounding', t: 5,
  why: 'Multi-year projections, and "how long until it doubles?"',
- steps: ['Rule of 72: years to double ≈ 72 ÷ the growth rate.', 'Two changes stack as a + b + a × b ÷ 100.', 'Know 1.1² = 1.21, 1.2² = 1.44 and 1.05² ≈ 1.10.'],
- ex: '+10% then +20% = 10 + 20 + 2 = 32%',
+ steps: ['Rule of 72: years to double ≈ 72 ÷ the growth rate.', 'Two changes stack as a + b + a × b ÷ 100, because the second change applies to the changed number.', 'Know 1.1² = 1.21, 1.2² = 1.44 and 1.05² ≈ 1.10.'],
+ ex: [{q: '+10% then +20%: total?', a: '32%', w: ['The second change applies to the already-grown number, so you get a small extra on top.', 'Add them: 10 + 20 = 30', 'The extra (cross term): 10 × 20 ÷ 100 = 2', 'Total: 30 + 2 = 32%', 'Check: 1.1 × 1.2 = 1.32']},
+      {q: 'Years to double at 8% a year?', a: '9', w: ['Rule of 72: 72 ÷ 8 = 9 years.']}],
  gen() { const t = rnd(0, 3);
-  if (t === 0) { const r = pk([2, 3, 4, 6, 8, 9, 12, 18, 24]); return {q: `Rule of 72: years to double at ${r}% a year?`, a: 72 / r, u: ' yrs', h: `72 ÷ ${r} = ${72 / r} years`}; }
-  if (t === 1) { const n = pk([2, 3, 4, 6, 8, 9, 12, 18, 24]); return {q: `Rule of 72: growth rate that doubles in ${n} years?`, a: 72 / n, u: '%', h: `72 ÷ ${n} = ${72 / n}%`}; }
+  if (t === 0) { const r = pk([2, 3, 4, 6, 8, 9, 12, 18, 24]); return {q: `Rule of 72: years to double at ${r}% a year?`, a: 72 / r, u: ' yrs', w: [`Rule of 72: years to double ≈ 72 ÷ the yearly growth rate.`, `72 ÷ ${r} = ${72 / r} years`], alt: `It's an approximation, close enough for any case.`}; }
+  if (t === 1) { const n = pk([2, 3, 4, 6, 8, 9, 12, 18, 24]); return {q: `Rule of 72: growth rate that doubles in ${n} years?`, a: 72 / n, u: '%', w: [`Turn the rule around: growth rate ≈ 72 ÷ years to double.`, `72 ÷ ${n} = ${72 / n}% a year`]}; }
   if (t === 2) { const a = pk([10, 20, 25, 50, 5, 30, 40]), b = pk([10, 20, 25, 50, -10, -20, -25, -50, 5, -5]), x = clean(a * b / 100), v = clean(a + b + x);
-   return {q: `+${a}% then ${b < 0 ? '−' : '+'}${Math.abs(b)}%. Total change in %?`, a: v, u: '%', hint: 'Use − for a net fall', h: `${a} ${b < 0 ? '−' : '+'} ${Math.abs(b)} ${x < 0 ? '−' : '+'} ${cm(Math.abs(x))} (the cross term, ${a} × ${b} ÷ 100) = ${cm(v)}%`}; }
-  const g = pk([5, 10, 20, 15, 50]), b = pk([100, 200, 400, 500, 800, 1000, 1200]) * (Math.random() < .4 ? 1e6 : 1), a = clean(b * (1 + g / 100) ** 2);
-  return {q: `${big(b)} grows ${g}% a year for 2 years. Value?`, a, tol: {rel: .01}, hint: 'Within 1% counts. ' + ZH, h: `${cm(1 + g / 100, 2)}² = ${cm((1 + g / 100) ** 2, 4)}, so ${big(b)} × ${cm((1 + g / 100) ** 2, 4)} = ${big(a)}`}; }},
+   return {q: `+${a}% then ${b < 0 ? '−' : '+'}${Math.abs(b)}%. Total change in %?`, a: v, u: '%', hint: 'Use − for a net fall',
+    w: [`The second change applies to the already-changed number, so the two don't simply add.`, `Add them: ${a} ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${a + b}`, `The cross term: ${a} × ${b < 0 ? '(−' + Math.abs(b) + ')' : b} ÷ 100 = ${mn(cm(x))}`, `Total: ${mn(a + b)} ${x < 0 ? '−' : '+'} ${cm(Math.abs(x))} = ${mn(cm(v))}%`], alt: `Check with multipliers: ${cm(1 + a / 100, 2)} × ${cm(1 + b / 100, 2)} = ${cm((1 + a / 100) * (1 + b / 100), 4)}`}; }
+  const g = pk([5, 10, 20, 15, 50]), b = pk([100, 200, 400, 500, 800, 1000, 1200]) * (Math.random() < .4 ? 1e6 : 1), m = 1 + g / 100, sq = clean(m * m), a = clean(b * sq), inc = clean(b * (sq - 1));
+  return {q: `${big(b)} grows ${g}% a year for 2 years. Value?`, a, tol: {rel: .01}, hint: 'Within 1% counts. ' + ZH,
+   w: [`Growing ${g}% a year for 2 years multiplies by ${cm(m, 2)} twice: ${cm(m, 2)}².`, `${cm(m, 2)}² = 1 + 2 × ${cm(g / 100, 2)} + ${cm(g / 100, 2)}² = 1 + ${cm(2 * g / 100, 2)} + ${cm((g / 100) ** 2, 4)} = ${cm(sq, 4)}`, `So total growth is ${cm((sq - 1) * 100, 2)}%, which on ${big(b)} is ${big(inc)}`, `${big(b)} + ${big(inc)} = ${big(a)}`]}; }},
 
 {id: 'amul', st: 4, name: 'Estimating messy products', t: 6, tol: {rel: .05}, hint: 'Estimate. Within 5% counts as right.',
  why: 'Real exhibit numbers are messy. Round to something easy, then correct for the rounding.',
  steps: ['Round one number to an easy one: 4.8M → 5M.', 'Multiply, then note how far you rounded (5M is about 4% high).', 'Nudge the answer back by that much. Within 5% is good enough to make a call.'],
- ex: '4.8M × 23% ≈ 5M × 23% = 1.15M, less ~4% → ≈ 1.1M',
+ ex: [{q: '4.8M × 23%', a: '≈ 1.1M', w: ['Round 4.8M to an easy number: 5M.', '5M × 23%: 1% of 5M is 50K, × 23 = 1.15M', '5M is about 4% more than 4.8M, so 1.15M is about 4% too high.', 'Take off about 4%: 1.15M − 46K ≈ 1.1M', 'Exact is 1.104M. In a case, "about 1.1M" is the answer.']}],
  gen() { const m1 = () => { let v; do v = rnd(12, 98); while (v % 5 === 0); return v; }, near = x => { const s = 10 ** Math.floor(Math.log10(x)) / 2; return clean(Math.round(x / s) * s); };
   const t = rnd(0, 2); let A, B, q, pct = false;
   if (t === 0) { A = clean(m1() / 10 * pk([1e6, 1e9])); do B = rnd(11, 49); while (B % 5 === 0); pct = true; q = `${big(A)} × ${B}%`; }
@@ -436,58 +517,67 @@ const SK = [
   else { A = clean(m1() * pk([1e3, 1e6])); B = m1() / 10; q = `${big(A)} × ${cm(B)}`; }
   const k = pct ? 100 : 1, a = clean(A * B / k), rA = near(A), est = clean(rA * B / k), e = Math.round((rA / A - 1) * 100);
   const fa = x => t === 1 ? '$' + cm(x) : big(x), fb = pct ? B + '%' : t === 1 ? big(B) : cm(B);
-  return {q, a, h: `${fa(A)} → ${fa(rA)}: ${fa(rA)} × ${fb} = ${big(est)}. You rounded ${Math.abs(e)}% ${e > 0 ? 'up, so take' : 'down, so add'} about ${Math.abs(e)}% → ≈ ${big(sig(a))}`}; }},
+  return {q, a, w: [`Round ${fa(A)} to an easy number: ${fa(rA)}.`, pct ? `${big(rA)} × ${B}%: 1% of ${big(rA)} is ${big(rA / 100)}, × ${B} = ${big(est)}` : `${fa(rA)} × ${fb} = ${big(est)}`,
+    `${fa(rA)} is about ${Math.abs(e)}% ${e > 0 ? 'more' : 'less'} than ${fa(A)}, so ${big(est)} is about ${Math.abs(e)}% too ${e > 0 ? 'high' : 'low'}.`, `${e > 0 ? 'Take off' : 'Add'} about ${Math.abs(e)}%: ${big(est)} ${e > 0 ? '−' : '+'} ${big(sig(Math.abs(est * e / 100)))} ≈ ${big(sig(a))}`],
+   alt: `Exact: ${big(a)}. Anything within 5% is a fine answer in a case.`}; }},
 {id: 'annual', st: 4, name: 'Per week, per day, per year', t: 4, hint: ZH,
  why: 'Exhibits give per-week, per-day or per-hour numbers. The case wants a year.',
- steps: ['× 52 is × 50 + × 2.  × 12 is × 10 + × 2.', '× 365 is × 360 + × 5.', 'About 2,000 working hours and 250 working days in a year.'],
- ex: '$2,000 a week × 52 = 100K + 4K = 104K',
- gen() { const t = rnd(0, 5); let x, a, q, h, tol;
-  if (t === 0) { x = rnd(2, 90) * pk([10, 100, 1000]); a = x * 52; q = `${big(x)} a week. Per year?`; h = `× 52 = × 50 + × 2: ${big(x * 50)} + ${big(x * 2)} = ${big(a)}`; }
-  else if (t === 1) { x = rnd(2, 90) * pk([1, 10, 100]); a = x * 365; tol = {rel: .01}; q = `${big(x)} a day. Per year? (within 1%)`; h = `× 365 = × 360 + × 5: ${big(x * 360)} + ${big(x * 5)} = ${big(a)}`; }
-  else if (t === 2) { x = rnd(2, 99) * pk([1e3, 1e4, 1e5]); a = x * 12; q = `${big(x)} a month. Per year?`; h = `× 12 = × 10 + × 2: ${big(x * 10)} + ${big(x * 2)} = ${big(a)}`; }
-  else if (t === 3) { a = rnd(2, 99) * pk([1e3, 1e4]); x = a * 12; q = `${big(x)} a year. Per month?`; h = `÷ 12: ${big(x)} ÷ 12 = ${big(a)}`; }
-  else if (t === 4) { x = pk([25, 30, 40, 50, 60, 75, 100, 150, 200, 250]); a = x * 2000; q = `$${x} an hour, 2,000 working hours a year. Per year?`; h = `× 2,000 is × 2, then × 1,000: ${big(a)}`; }
-  else { a = pk([20, 25, 30, 40, 45, 50, 60, 75, 100, 150]); x = a * 2000; q = `${big(x)} a year over 2,000 working hours. Per hour?`; h = `÷ 2,000 is ÷ 2, then ÷ 1,000: ${cm(a)}`; }
-  return tol ? {q, a, h, tol} : {q, a, h}; }},
+ steps: ['× 52 is × 50 + × 2. × 12 is × 10 + × 2.', '× 365 is × 300 + × 60 + × 5.', 'About 2,000 working hours and 250 working days in a year.'],
+ ex: [{q: '$2,000 a week. Per year?', a: '104K', w: ['There are 52 weeks in a year, and × 52 = × 50 + × 2.', '× 50: 2,000 × 100 ÷ 2 = 100,000', '× 2: 4,000', 'Add: 100K + 4K = 104K a year']}],
+ gen() { const t = rnd(0, 5); let x, a, q, w, tol;
+  if (t === 0) { x = rnd(2, 90) * pk([10, 100, 1000]); a = x * 52; q = `${big(x)} a week. Per year?`; w = [`There are 52 weeks in a year, and × 52 = × 50 + × 2.`, `× 50 (× 100, then halve): ${big(x * 100)} ÷ 2 = ${big(x * 50)}`, `× 2: ${big(x * 2)}`, `Add: ${big(x * 50)} + ${big(x * 2)} = ${big(a)}`]; }
+  else if (t === 1) { x = rnd(2, 90) * pk([1, 10, 100]); a = x * 365; tol = {rel: .01}; q = `${big(x)} a day. Per year? (within 1%)`; w = [`There are 365 days in a year. Split it: × 365 = × 300 + × 60 + × 5.`, `× 300: ${big(x * 300)}`, `× 60: ${big(x * 60)}`, `× 5: ${big(x * 5)}`, `Add: ${big(a)}, or about ${big(sig(a))}`]; }
+  else if (t === 2) { x = rnd(2, 99) * pk([1e3, 1e4, 1e5]); a = x * 12; q = `${big(x)} a month. Per year?`; w = [`There are 12 months in a year, and × 12 = × 10 + × 2.`, `× 10: ${big(x * 10)}`, `× 2: ${big(x * 2)}`, `Add: ${big(x * 10)} + ${big(x * 2)} = ${big(a)}`]; }
+  else if (t === 3) { a = rnd(2, 99) * pk([1e3, 1e4]); x = a * 12; q = `${big(x)} a year. Per month?`; w = [`Per month = per year ÷ 12, and ÷ 12 is ÷ 2, then ÷ 6.`, `${big(x)} ÷ 2 = ${big(x / 2)}`, `${big(x / 2)} ÷ 6 = ${big(a)}`, `Check: ${big(a)} × 12 = ${big(x)}`]; }
+  else if (t === 4) { x = pk([25, 30, 40, 50, 60, 75, 100, 150, 200, 250]); a = x * 2000; q = `$${x} an hour, 2,000 working hours a year. Per year?`; w = [`Per year = per hour × hours worked in a year.`, `× 2,000 is × 2, then × 1,000.`, `$${x} × 2 = $${x * 2}; × 1,000 = ${big(a)}`]; }
+  else { a = pk([20, 25, 30, 40, 45, 50, 60, 75, 100, 150]); x = a * 2000; q = `${big(x)} a year over 2,000 working hours. Per hour?`; w = [`Per hour = per year ÷ hours worked.`, `÷ 2,000 is ÷ 1,000, then ÷ 2.`, `${big(x)} ÷ 1,000 = ${cm(x / 1000)}; ÷ 2 = ${cm(a)}`]; }
+  const o = {q, a, w}; if (tol) o.tol = tol; return o; }},
 {id: 'chain', st: 4, name: 'Chained case math', t: 10, tol: {rel: .01}, hint: ZH,
  why: 'Market sizing, breakeven and profit are just the moves above, done in a row.',
  steps: ['One step at a time. Say each result with its unit.', 'Simplify as you go: × 25% is ÷ 4, and 1 in 5 is ÷ 5.', 'Sanity-check the size at the end.'],
- ex: '330M × 40% × 1 in 5 × $20: 132M → 26.4M → 528M',
+ ex: [{q: '330M people × 40% × 1 in 5 × $20 a year', a: '528M', w: ['One step at a time, and keep the unit with each number.', '40% of 330M: 10% is 33M, so 40% is 4 × 33M = 132M', '1 in 5 means ÷ 5: 132M ÷ 5 = 26.4M', '× $20: 26.4M × 2 = 52.8M, add the zero → 528M', 'Sanity check: $528M ÷ 330M people is about $1.60 a person a year. Does that fit the product?']}],
  gen() { const t = rnd(0, 3);
   if (t === 0) { const pop = pk([330e6, 60e6, 120e6, 1.4e9, 50e6, 8e9]), s = pk([10, 20, 25, 30, 40, 50, 60]), N = pk([2, 4, 5, 10]), pr = pk([5, 10, 12, 20, 50, 100, 200]);
    const x1 = clean(pop * s / 100), x2 = clean(x1 / N), a = clean(x2 * pr);
-   return {q: `${big(pop)} people × ${s}% × 1 in ${N} × $${pr} a year`, a, h: `${big(pop)} × ${s}% = ${big(x1)}; ÷ ${N} = ${big(x2)}; × $${pr} = ${big(a)}`}; }
+   return {q: `${big(pop)} people × ${s}% × 1 in ${N} × $${pr} a year`, a, w: [`One step at a time, and keep the unit with each number.`, ...pctSteps(s, pop), `1 in ${N} means ÷ ${N}: ${big(x1)} ÷ ${N} = ${big(x2)}`, `× $${pr}: ${big(x2)} × ${pr} = ${big(a)}`],
+    alt: `Sanity check: that's about $${cm(sig(a / pop))} per person in the population a year. Does that fit?`}; }
   if (t === 1) { const c = pk([2, 4, 5, 8, 10, 12, 15, 20, 25, 40, 50]), v = pk([5, 10, 15, 20, 25, 30, 40, 60]), u = pk([20e3, 30e3, 40e3, 50e3, 60e3, 75e3, 80e3, 100e3, 120e3, 150e3, 200e3, 250e3, 300e3]), f = u * c;
-   return {q: `Fixed costs ${big(f)}; price $${c + v}, variable cost $${v} a unit. Breakeven units?`, a: u, h: `Margin per unit: $${c + v} − $${v} = $${c}. Then ${big(f)} ÷ ${c} = ${big(u)}`}; }
+   return {q: `Fixed costs ${big(f)}; price $${c + v}, variable cost $${v} a unit. Breakeven units?`, a: u, w: [`Breakeven units = fixed costs ÷ margin per unit.`, `Margin per unit = price − variable cost: $${c + v} − $${v} = $${c}`, `${big(f)} = ${cm(f)}. Divide by ${c}: ${cm(f)} ÷ ${c} = ${cm(u)}`, `So ${big(u)} units`], alt: `Check: ${big(u)} units × $${c} = ${big(f)}`}; }
   if (t === 2) { const u = pk([80e3, 120e3, 250e3, 400e3, 1.5e6, 2e6, 3e6]), p = pk([8, 15, 25, 40, 60, 120, 200]), m = pk([10, 15, 20, 25, 30, 40]), r = u * p, a = clean(r * m / 100);
-   return {q: `${big(u)} units at $${p}, ${m}% profit margin. Profit?`, a, h: `Revenue ${big(u)} × $${p} = ${big(r)}; × ${m}% = ${big(a)}`}; }
+   return {q: `${big(u)} units at $${p}, ${m}% profit margin. Profit?`, a, w: [`Profit = revenue × margin.`, `Revenue: ${big(u)} × $${p} = ${big(r)}`, `Now ${m}% of ${big(r)}.`, ...pctSteps(m, r), `So profit is ${big(a)}`]}; }
   let r = 400, c = 50e3, s = 25, mk = 80e6;
   for (let i = 0; i < 100; i++) { const r1 = pk([150, 300, 400, 600, 800, 1200, 2500, 3600]), c1 = pk([20e3, 50e3, 80e3, 120e3, 200e3, 400e3, 2e6]), s1 = pk([5, 10, 15, 20, 25, 40]), m = clean(r1 * c1 * 100 / s1); if (!/\.\d{3}/.test(big(m))) { r = r1; c = c1; s = s1; mk = m; break; } }
-  return {q: `Market of ${big(mk)} a year; your share is ${s}%; ${big(c)} customers. Revenue per customer?`, a: r, h: `${big(mk)} × ${s}% = ${big(clean(mk * s / 100))}; ÷ ${big(c)} customers = $${cm(r)}`}; }}
+  const my = clean(mk * s / 100);
+  return {q: `Market of ${big(mk)} a year; your share is ${s}%; ${big(c)} customers. Revenue per customer?`, a: r, w: [`Your revenue = market × your share.`, ...pctSteps(s, mk), `Per customer = your revenue ÷ customers: ${big(my)} ÷ ${big(c)}`, `Write both out and cancel zeros: ${cm(my)} ÷ ${cm(c)} = $${cm(r)} per customer`], alt: `Check: ${big(c)} customers × $${cm(r)} = ${big(my)}`}; }}
 ];
 const byId = Object.fromEntries(SK.map(s => [s.id, s]));
+const goal = id => byId[id].t * 2;
 const newQ = sk => { const q = sk.gen(); q.s = sk.id; if (!q.tol && sk.tol) q.tol = sk.tol; if (!q.hint && sk.hint) q.hint = sk.hint; if (!q.u && sk.u) q.u = sk.u; return q; };
-const fmtA = q => { const v = q.tol && q.tol.rel ? sig(q.a) : q.a, s = q.u === '%' ? pctS(v) + '%' : q.u ? cm(v, 6) + q.u : big(v); return (q.tol && q.tol.rel ? '≈ ' : '') + s; };
-const parse = s => { s = String(s).replace(/[,\s$]/g, '').replace(/%$/, '').toLowerCase(); const m = s.match(/^(-?)(\d+\.?\d*|\.\d+)(k|m|bn|b|t)?$/); if (!m) return NaN;
+const mn = s => String(s).replace(/^-/, '−');
+const fmtA = q => { const v = q.tol && q.tol.rel ? sig(q.a) : q.a, s = q.u === '%' ? pctS(v) + '%' : q.u ? cm(v, 6) + q.u : big(v); return (q.tol && q.tol.rel ? '≈ ' : '') + mn(s); };
+const parse = s => { s = String(s).replace(/−/g, '-').replace(/[,\s$]/g, '').replace(/%$/, '').toLowerCase(); const m = s.match(/^(-?)(\d+\.?\d*|\.\d+)(k|m|bn|b|t)?$/); if (!m) return NaN;
   return clean((m[1] ? -1 : 1) * parseFloat(m[2]) * ({k: 1e3, m: 1e6, b: 1e9, bn: 1e9, t: 1e12}[m[3]] || 1)); };
 const right = (q, x) => { if (isNaN(x)) return false; const t = q.tol || {}, d = Math.abs(x - q.a);
   return t.abs ? d <= t.abs + 1e-9 : t.rel ? d <= t.rel * Math.abs(q.a) + 1e-9 : d <= 1e-9 * Math.max(1, Math.abs(q.a)); };
 const wordy = q => q.length > 22 ? 'q3' : q.length > 12 ? 'q2' : '';
+const stepsHTML = q => { const w = q.w || (q.h ? [q.h] : []); return `<ol class="steps">${w.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>${q.alt ? `<p class="alt"><b>Another way:</b> ${esc(q.alt)}</p>` : ''}`; };
 
 /* ---------- Progress ---------- */
 const KEY = 'casemath.v1';
 const fresh = () => ({v: 1, updated: 0, sk: {}, n: {}, miss: [], best: {}, days: {}});
 let P = fresh();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) P = Object.assign(fresh(), s); } catch (e) {}
+const opt = {auto: false};
+try { Object.assign(opt, JSON.parse(localStorage.getItem('casemath.opt')) || {}); } catch (e) {}
 const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const today = () => dkey(new Date());
 const streak = () => { const d = new Date(); let n = 0; if (!((P.days[dkey(d)] || 0) >= 10)) d.setDate(d.getDate() - 1); while ((P.days[dkey(d)] || 0) >= 10) { n++; d.setDate(d.getDate() - 1); } return n; };
 const LV = ['Not started', 'Learning', 'Accurate', 'Fast', 'Automatic'];
 const stat = id => { const sk = byId[id], a = (P.sk[id] || []).slice(-20), ok = a.filter(x => x > 0).sort((x, y) => x - y), len = a.length, acc = len ? ok.length / len : 0;
   const med = ok.length ? (ok.length % 2 ? ok[(ok.length - 1) / 2] : (ok[ok.length / 2 - 1] + ok[ok.length / 2]) / 2) : null, T = sk.t * 1000;
-  let lvl = len ? 1 : 0; if (len >= 10 && acc >= .9) { lvl = 2; if (med <= 1.5 * T) lvl = 3; if (len >= 20 && acc >= .95 && med <= T) lvl = 4; }
+  let lvl = len ? 1 : 0; if (len >= 10 && acc >= .9) { lvl = 2; if (med <= 2 * T) lvl = 3; if (len >= 20 && acc >= .95 && med <= T) lvl = 4; }
   return {len, acc, med, lvl, n: P.n[id] || 0}; };
-const rec = () => SK.find(s => stat(s.id).lvl < 3) || SK.find(s => stat(s.id).lvl < 4) || null;
+const rec = () => [2, 3, 4].map(L => SK.find(s => stat(s.id).lvl < L)).find(Boolean) || null;
 const meter = l => `<span class="meter${l === 4 ? ' l4' : ''}" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('')}</span>`;
 
 let ref = null, writing = false, again = false, qt = 0;
@@ -519,15 +609,15 @@ async function sync() {
 }
 
 function record(q, ok, ms) {
-  const T = byId[q.s].t * 1000, arr = P.sk[q.s] || (P.sk[q.s] = []);
+  const arr = P.sk[q.s] || (P.sk[q.s] = []);
   arr.push((ok ? 1 : -1) * Math.max(1, Math.round(ms))); if (arr.length > 30) arr.splice(0, arr.length - 30);
   P.n[q.s] = (P.n[q.s] || 0) + 1;
   const d = today(); P.days[d] = (P.days[d] || 0) + 1;
   const ks = Object.keys(P.days).sort(); while (ks.length > 120) delete P.days[ks.shift()];
   const i = P.miss.findIndex(m => m.q === q.q && m.s === q.s);
-  if (R.mode === 'review') { if (i > -1) { if (ok && ms <= T) { P.miss[i].b++; if (P.miss[i].b >= 2) { P.miss.splice(i, 1); R.cleared = (R.cleared || 0) + 1; } } else if (!ok) P.miss[i].b = 0; } }
-  else if ((!ok || ms > 2 * T) && i < 0) { P.miss.push({s: q.s, q: q.q, a: q.a, h: q.h, u: q.u, hint: q.hint, tol: q.tol, b: 0}); if (P.miss.length > 80) P.miss.shift(); }
-  else if (i > -1 && ok && ms <= T) { P.miss[i].b++; if (P.miss[i].b >= 2) P.miss.splice(i, 1); }
+  if (ok) { if (i > -1) { P.miss[i].b++; if (P.miss[i].b >= 2) { P.miss.splice(i, 1); if (R) R.cleared = (R.cleared || 0) + 1; } } }
+  else if (i > -1) P.miss[i].b = 0;
+  else { const m = {s: q.s, q: q.q, a: q.a, w: q.w || (q.h ? [q.h] : []), b: 0}; for (const k of ['alt', 'u', 'hint', 'tol']) if (q[k]) m[k] = q[k]; P.miss.push(m); if (P.miss.length > 80) P.miss.shift(); }
   save();
 }
 
@@ -566,16 +656,16 @@ function quit() { clearTimeout(tm); cancelAnimationFrame(raf); R = null; render(
 
 function submit(skip) {
   if (!R || R.done) return;
-  if (R.fb) { if (R.fb === 'miss' && R.mode !== 'sprint') next(); return; }
+  if (R.fb) { if (R.mode !== 'sprint') next(); return; }
   if (!skip && !R.input) return;
-  const q = cur(), ms = performance.now() - R.t0, given = skip ? '' : R.input, ok = !skip && right(q, parse(given)), T = byId[q.s].t * 1000, fast = ok && ms <= T;
+  const q = cur(), ms = performance.now() - R.t0, given = skip ? '' : R.input, ok = !skip && right(q, parse(given)), fast = ok && ms <= goal(q.s) * 1000;
   record(q, ok, ms);
   R.res[R.i] = {ok, fast, ms, given};
-  if (R.mode === 'sprint') { if (ok) R.score++; R.fb = ok ? 'fast' : 'miss'; paintFb(q, given, ms, fast); const r0 = R; tm = setTimeout(() => { if (R === r0) next(); }, ok ? 180 : 1500); return; }
+  R.fb = ok ? 'ok' : 'miss';
+  if (R.mode === 'sprint') { if (ok) R.score++; paintFb(q, given, ms); const r0 = R; tm = setTimeout(() => { if (R === r0) next(); }, ok ? 180 : 1500); return; }
   if (!ok && R.mode === 'train' && !q.retry) R.list.splice(Math.min(R.i + 4, R.list.length), 0, Object.assign({}, q, {retry: 1, rv: 0}));
-  R.fb = ok ? (fast ? 'fast' : 'slow') : 'miss';
-  paintFb(q, given, ms, fast);
-  if (ok) { const r0 = R; tm = setTimeout(() => { if (R === r0) next(); }, fast ? 380 : 1700); }
+  paintFb(q, given, ms);
+  if (ok && opt.auto) { const r0 = R; tm = setTimeout(() => { if (R === r0 && R.fb) next(); }, 1200); }
 }
 function next() {
   clearTimeout(tm); if (!R || R.done) return;
@@ -603,46 +693,48 @@ function press(k) {
   R.input = s; paintAns();
 }
 function paintAns() { const e = $('#av'); if (e) e.textContent = R.input.replace('-', '−'); }
-function paintFb(q, given, ms, fast) {
-  const a = $('#ans'), f = $('#fb'), T = byId[q.s].t; if (!a || !f) return;
+function paintFb(q, given, ms) {
+  const a = $('#ans'), f = $('#fb'), G = goal(q.s); if (!a || !f) return;
   a.classList.add(R.fb === 'miss' ? 'no' : 'ok');
-  const tb = $('.tb'); if (tb) tb.classList.toggle('over', ms > T * 1000);
   const tt = $('#tt'); if (tt) tt.textContent = secs(ms);
-  if (R.fb === 'fast') f.innerHTML = `<p class="ok">Right · ${secs(ms)}</p>`;
-  else if (R.fb === 'slow') f.innerHTML = `<p class="slow">Right, in ${secs(ms)}. Target is ${T} s. The fast way:</p><p class="how">${esc(q.h)}</p>`;
-  else f.innerHTML = `<p class="no">${given ? 'Not ' + esc(given.replace('-', '−')) + '.' : 'Skipped.'} Answer: ${esc(fmtA(q))}</p><p class="how">${esc(q.h)}</p>` + (R.mode === 'sprint' ? '' : `<button class="sm" data-act="next">Next question</button>`);
-  if (R.mode !== 'sprint') drawDots();
+  const head = R.fb === 'miss' ? `<p class="no">${given ? 'Not ' + esc(given.replace('-', '−')) + '.' : 'Skipped.'} The answer is ${esc(fmtA(q))}.</p>` : `<p class="ok">Right · ${secs(ms)} <span class="small muted" style="font-weight:400">goal ${G} s</span></p>`;
+  if (R.mode === 'sprint') { f.innerHTML = head; return; }
+  const pg = $('#pg'); if (pg) pg.classList.add('rev');
+  f.innerHTML = head + `<p class="sh">${R.fb === 'miss' ? 'How to solve it, step by step:' : 'One way to solve it. Compare it with how you did it:'}</p>${stepsHTML(q)}
+    <div class="row"><button data-act="next" id="cont">Continue</button><span class="small muted">or press Enter</span></div>`;
+  drawDots();
 }
 function tick() {
   cancelAnimationFrame(raf); if (!R || R.done) return;
   if (R.mode === 'sprint') { const left = R.end - Date.now(); if (left <= 0 && !R.fb) return finish(); const c = $('#clock'); if (c) c.textContent = '0:' + String(Math.max(0, Math.ceil(left / 1000))).padStart(2, '0'); }
-  if (!R.fb) { const el = performance.now() - R.t0, T = byId[cur().s].t * 1000, i = $('#tbi'), tt = $('#tt'), tb = $('.tb');
-    if (i) i.style.width = Math.min(100, el / T * 100) + '%'; if (tt) tt.textContent = secs(el); if (tb) tb.classList.toggle('over', el > T); }
+  if (!R.fb) { const el = performance.now() - R.t0, G = goal(cur().s) * 1000, i = $('#tbi'), tt = $('#tt'), tb = $('.tb');
+    if (i) i.style.width = Math.min(100, el / G * 100) + '%'; if (tt) tt.textContent = secs(el); if (tb) tb.classList.toggle('past', el > G); }
   raf = requestAnimationFrame(tick);
 }
 
 /* ---------- Views ---------- */
 const KEYS = [['7'], ['8'], ['9'], ['K', 'u'], ['4'], ['5'], ['6'], ['M', 'u'], ['1'], ['2'], ['3'], ['B', 'u'], ['-', '', '−', 'Minus'], ['0'], ['.'], ['del', '', '⌫', 'Delete'], ['skip', 'sk2', 'Skip'], ['enter', 'ent', 'Enter']];
 function drawDots() { const d = $('#dots'); if (!d || R.mode === 'sprint') return;
-  d.innerHTML = R.list.map((x, i) => { const r = R.res[i]; return `<i class="${r ? (r.fast ? 'f' : r.ok ? 's' : 'x') : i === R.i ? 'c' : ''}"></i>`; }).join(''); }
+  d.innerHTML = R.list.map((x, i) => { const r = R.res[i]; return `<i class="${r ? (r.ok ? 'f' : 'x') : i === R.i ? 'c' : ''}"></i>`; }).join(''); }
 function drawPlay() {
   const q = cur(), sk = byId[q.s];
   const title = R.mode === 'train' ? byId[R.sid].name : R.mode === 'sprint' ? 'Sprint · ' + scopeName(R.scope) : 'Clearing misses';
-  const tag = q.retry ? 'Again: you missed this one' : q.mb ? 'From your misses · ' + sk.name : q.rv ? 'Review · ' + sk.name : R.mode !== 'train' ? sk.name : '';
+  const tag = q.retry ? 'Again: you missed this one earlier' : q.mb ? 'From your misses · ' + sk.name : q.rv ? 'Review · ' + sk.name : R.mode !== 'train' ? sk.name : '';
   main.innerHTML = `<section class="play"><div class="wrap">
     <div class="ptop"><div><b>${esc(title)}</b> <span class="muted">· ${R.mode === 'sprint' ? R.score + ' right' : `${R.i + 1} of ${R.list.length}`}</span></div>
     <div class="row">${R.mode === 'sprint' ? `<span class="clock" id="clock">1:00</span>` : ''}<button class="ghost sm" data-act="quit">Quit</button></div></div>
     <div class="dots" id="dots"></div>
-    <div class="pg"><div>
+    <div class="pg" id="pg"><div>
       <p class="tag">${esc(tag)}</p>
       <div class="q ${wordy(q.q)}" id="q" aria-live="polite">${esc(q.q)}</div>
-      <div class="tb"><div class="tbar"><i id="tbi"></i></div><span id="tt">0.0 s</span></div>
+      <div class="tb"><div class="tbar"><i id="tbi"></i></div><span id="tt">0.0 s</span><small>goal ${goal(q.s)} s</small></div>
       <div class="ans" id="ans" aria-label="Your answer"><span id="av"></span><span class="caret"></span></div>
-      <p class="hint">${esc(q.hint || '')}${q.hint ? ' · ' : ''}target ${sk.t} s</p>
+      <p class="hint">${esc(q.hint || '')}</p>
       <div class="fb" id="fb" role="status"></div>
-    </div><div>
+    </div><div class="padw">
       <div class="pad">${KEYS.map(([k, c, l, al]) => `<button type="button" class="${c || ''}" data-k="${k}"${al ? ` aria-label="${al}"` : ''}>${l || k}</button>`).join('')}</div>
-      <p class="kb">Keyboard: digits, . and − · K, M, B for zeros · Backspace · Enter to answer · Esc to quit</p>
+      <p class="kb">Keyboard: digits, . and − · K, M, B for zeros · Backspace · Enter to answer and to continue · Esc to quit</p>
+      ${R.mode === 'sprint' ? '' : `<label class="tog"><input type="checkbox" id="auto"${opt.auto ? ' checked' : ''}> Move on by itself when I'm right</label>`}
     </div></div></div></section>`;
   if (R.mode === 'sprint') $('#dots').style.display = 'none'; else drawDots();
   paintAns(); tick();
@@ -651,32 +743,35 @@ function drawPlay() {
 function drawHome() {
   const r = rec(); if (!sel || !byId[sel]) sel = (r || SK[0]).id;
   const s = byId[sel], S = stat(s.id), idx = SK.indexOf(s), isRec = r && r.id === s.id, sm = newQ(s);
-  const fastN = SK.filter(k => stat(k.id).lvl >= 3).length, autoN = SK.filter(k => stat(k.id).lvl === 4).length, td = P.days[today()] || 0, stk = streak();
+  const accN = SK.filter(k => stat(k.id).lvl >= 2).length, fastN = SK.filter(k => stat(k.id).lvl >= 3).length, autoN = SK.filter(k => stat(k.id).lvl === 4).length, td = P.days[today()] || 0, stk = streak();
   const title = !r ? 'Every skill is automatic. A daily sprint keeps it that way.' : isRec ? (S.len ? 'Next up: ' : 'Start here: ') + s.name : s.name;
   const rows = sk => { const t = stat(sk.id); return `<div class="sk${sk.id === sel ? ' cur' : ''}"><button class="link" data-act="sel" data-s="${sk.id}">${sk.name}</button>
-    <span class="lv">${meter(t.lvl)}<span>${LV[t.lvl]}</span></span><span class="tm">${t.med ? secs(t.med) : '–'} <small>/ ${sk.t} s</small></span><span class="ac">${t.len ? Math.round(t.acc * 100) + '%' : '–'}</span>
+    <span class="lv">${meter(t.lvl)}<span>${LV[t.lvl]}</span></span><span class="tm">${t.med ? secs(t.med) : '–'} <small>/ ${goal(sk.id)} s</small></span><span class="ac">${t.len ? Math.round(t.acc * 100) + '%' : '–'}</span>
     <button class="ghost sm" data-act="train" data-s="${sk.id}">Train</button></div>`; };
   main.innerHTML = `<section class="hero"><div class="wrap two"><div>
       <p class="kicker">${ST[s.st].name} · skill ${idx + 1} of ${SK.length}</p>
       <h1>${title}</h1>
       <p class="lead">${s.why}</p>
-      <ol class="method">${s.steps.map(x => `<li><span>${x}</span></li>`).join('')}</ol>
-      <p class="ex"><b>Worked example</b><code>${s.ex}</code></p>
+      <h3 style="margin-top:20px">The method</h3>
+      <ol class="method" style="margin-top:8px">${s.steps.map(x => `<li><span>${x}</span></li>`).join('')}</ol>
       <div class="row"><button data-act="train" data-s="${s.id}">Start a 12-question round</button>${!isRec && r ? `<button class="ghost" data-act="sel" data-s="${r.id}">Back to next up</button>` : ''}</div>
-      <p class="small muted" style="margin-top:10px">Target ${s.t} s a question. Press Enter to start.</p>
-    </div><div class="panel">
-      <p class="small muted">A question from this skill</p>
-      <div class="sample${sm.q.length > 22 ? ' w' : ''}">${esc(sm.q)}</div>
-      <div class="sample-a">= ${esc(fmtA(sm))}</div>
-      <div class="pst">
+      <p class="small muted" style="margin-top:10px">Press Enter to start. After each answer you'll see the steps, then press Continue.</p>
+      <div class="mini">
         <div><span>Level</span><b>${meter(S.lvl)} <small>${LV[S.lvl]}</small></b></div>
         <div><span>Right, last 20</span><b>${S.len ? Math.round(S.acc * 100) + '%' : '–'}</b></div>
-        <div><span>Median time</span><b>${S.med ? secs(S.med) : '–'} <small>target ${s.t} s</small></b></div>
-        <div><span>Answered</span><b>${S.n}</b></div>
+        <div><span>Median time</span><b>${S.med ? secs(S.med) : '–'}</b></div>
+        <div><span>Goal · sharp</span><b>${goal(s.id)} s <small>· ${s.t} s</small></b></div>
+      </div>
+    </div><div class="panel">
+      ${s.ex.map(e => `<div class="ex"><h3>Worked example</h3><div class="exq">${esc(e.q)}</div>${stepsHTML(e)}<p class="exa">Answer: <b>${esc(e.a)}</b></p></div>`).join('')}
+      <div class="try"><div class="spread"><h3>Try one</h3><button class="ghost sm" data-act="another">Another one</button></div>
+        <div class="sample${sm.q.length > 22 ? ' w' : ''}">${esc(sm.q)}</div>
+        <details><summary>Show the answer and steps</summary><div class="sample-a">= ${esc(fmtA(sm))}</div>${stepsHTML(sm)}</details>
       </div>
     </div></div></section>
     <section class="band"><div class="wrap"><div class="stats">
-      <div class="stat"><b class="hot">${fastN}<small style="font-size:18px"> / ${SK.length}</small></b><span>Skills at Fast or better</span></div>
+      <div class="stat"><b class="hot">${accN}<small style="font-size:18px"> / ${SK.length}</small></b><span>Skills accurate</span></div>
+      <div class="stat"><b>${fastN}</b><span>Fast</span></div>
       <div class="stat"><b>${autoN}</b><span>Automatic</span></div>
       <div class="stat"><b>${td}</b><span>Answered today</span></div>
       <div class="stat"><b>${stk}</b><span>Day streak (10+ a day)</span></div>
@@ -684,23 +779,29 @@ function drawHome() {
     </div></div></section>
     <section class="band"><div class="wrap">
       <h2>The path: five stages, ${SK.length} skills</h2>
-      <p class="muted" style="max-width:76ch">Each round moves a skill through four levels. <b>Accurate</b>: 90% right over your last 20 answers. <b>Fast</b>: also a median time within 1.5× the target. <b>Automatic</b>: 95% right at the target. Work down in order; every skill is open if you want to jump ahead. Rounds also mix in a few questions from skills you've already practised, so they stay sharp.</p>
-      ${ST.map((g, i) => { const ks = SK.filter(k => k.st === i), dn = ks.filter(k => stat(k.id).lvl >= 3).length;
-        return `<div class="stage"><div class="spread"><h3>Stage ${i + 1} · ${g.name}</h3><span class="small muted">${dn} of ${ks.length} at Fast</span></div><p class="small muted">${g.intro}</p>
-        <div class="sk hd"><span>Skill</span><span>Level</span><span>Median / target</span><span>Right</span><span></span></div>${ks.map(rows).join('')}</div>`; }).join('')}
+      <p class="muted" style="max-width:76ch">Accuracy moves you along the path; the clock is there to watch. <b>Accurate</b>: 90% right over your last 20 answers, and the path moves you on. <b>Fast</b>: also a median time within the goal. <b>Automatic</b>: 95% right within the sharp time, which is interview speed. Every skill is open if you want to jump ahead, and rounds mix in a few questions from skills you've already practised.</p>
+      ${ST.map((g, i) => { const ks = SK.filter(k => k.st === i), dn = ks.filter(k => stat(k.id).lvl >= 2).length;
+        return `<div class="stage"><div class="spread"><h3>Stage ${i + 1} · ${g.name}</h3><span class="small muted">${dn} of ${ks.length} accurate</span></div><p class="small muted">${g.intro}</p>
+        <div class="sk hd"><span>Skill</span><span>Level</span><span>Median / goal</span><span>Right</span><span></span></div>${ks.map(rows).join('')}</div>`; }).join('')}
     </div></section>
     <section class="band"><div class="wrap spread"><p class="small muted">Progress ${ref ? 'is saved to your account' : 'is saved in this browser'}.</p><button class="danger sm" data-act="reset">Reset all progress</button></div></section>`;
 }
 
+function resTable(rows) {
+  return `<div class="tw"><table class="stack"><thead><tr><th>Question</th><th>You</th><th>Answer</th><th>Time</th><th>Result</th></tr></thead><tbody>${rows.map(([q, r]) => `<tr>
+    <td><span class="m" style="font-family:var(--mono)">${esc(q.q)}</span><details${r.ok ? '' : ' open'}><summary>${r.ok ? 'See the steps' : 'How to solve it'}</summary>${stepsHTML(q)}</details></td>
+    <td class="m">${r.given ? esc(r.given.replace('-', '−')) : '–'}</td><td class="m">${esc(fmtA(q))}</td><td class="m">${secs(r.ms)}</td>
+    <td class="${r.ok ? 'r-f' : 'r-x'}">${r.ok ? 'Right' : r.given ? 'Miss' : 'Skipped'}</td></tr>`).join('')}</tbody></table></div>`;
+}
 function drawResults() {
   if (R.mode === 'sprint') return drawSprintRes();
-  const res = R.res.filter(Boolean), n = res.length, ok = res.filter(r => r.ok).length, fastN = res.filter(r => r.fast).length;
+  const res = R.res.filter(Boolean), n = res.length, ok = res.filter(r => r.ok).length, inG = res.filter(r => r.fast).length;
   const times = res.filter(r => r.ok).map(r => r.ms).sort((a, b) => a - b), med = times.length ? times[Math.floor((times.length - 1) / 2)] : 0;
   const sid = R.mode === 'train' ? R.sid : null, sk = sid && byId[sid], S = sid && stat(sid), r = rec();
   let title, sub = '';
-  if (R.mode === 'review') { title = `${R.cleared || 0} cleared, ${P.miss.length} still to clear.`; sub = 'A miss clears once you get it right on time in two separate rounds.'; }
-  else { title = ok === n && med <= sk.t * 1000 ? 'Clean round: every answer right, at target speed.' : `${ok} of ${n} right, median ${secs(med)} against a ${sk.t} s target.`;
-    sub = S.lvl > R.lv0 ? `Level up: ${LV[R.lv0]} → ${LV[S.lvl]}.` : S.lvl === 4 ? 'This skill is Automatic. Keep it there with sprints.' : S.len < 10 ? `Keep going: the level is set from your last 20 answers (${S.len} so far).` : S.acc < .9 ? 'Accuracy first. Read the method on each miss below, then go again.' : 'Accurate. Now push the speed: say the steps in your head, not on paper.'; }
+  if (R.mode === 'review') { title = `${R.cleared || 0} cleared, ${P.miss.length} still to clear.`; sub = 'A miss clears once you get it right twice.'; }
+  else { title = ok === n ? `All ${n} right, median ${secs(med)}.` : `${ok} of ${n} right, median ${secs(med)}.`;
+    sub = S.lvl > R.lv0 ? `Level up: ${LV[R.lv0]} → ${LV[S.lvl]}.` : S.lvl === 4 ? 'This skill is Automatic. Keep it there with sprints.' : S.len < 10 ? `The level is set from your last 20 answers (${S.len} so far). Keep going.` : S.acc < .9 ? 'Accuracy first. Open the steps on anything you missed below, then go again.' : S.lvl === 2 ? `Accurate, so the path moves you on. Your median is ${secs(S.med)} against a ${goal(sid)} s goal; speed comes with reps.` : `Fast. The next stretch is the ${sk.t} s sharp time for Automatic.`; }
   const nextBtn = sk && r && r.id !== sid ? `<button class="ghost" data-act="train" data-s="${r.id}">Next: ${r.name}</button>` : '';
   main.innerHTML = `<section class="hero"><div class="wrap">
     <p class="kicker">${R.mode === 'review' ? 'Clearing misses' : esc(sk.name)} · round complete</p>
@@ -709,19 +810,14 @@ function drawResults() {
   </div></section>
   <section class="band"><div class="wrap"><div class="stats">
     <div class="stat"><b class="hot">${n ? Math.round(ok / n * 100) : 0}%</b><span>Right</span></div>
-    <div class="stat"><b>${times.length ? secs(med) : '–'}</b><span>Median time${sk ? `, target ${sk.t} s` : ''}</span></div>
-    <div class="stat"><b>${fastN}</b><span>Right and on target</span></div>
+    <div class="stat"><b>${times.length ? secs(med) : '–'}</b><span>Median time${sk ? `, goal ${goal(sid)} s` : ''}</span></div>
+    <div class="stat"><b>${inG}</b><span>Right within the goal time</span></div>
     ${S ? `<div class="stat"><b style="display:flex;gap:10px;align-items:center">${meter(S.lvl)}<span style="font:400 18px var(--sans)">${LV[S.lvl]}</span></b><span>Level now</span></div>` : ''}
   </div></div></section>
-  <section class="band"><div class="wrap"><h2>Every question</h2>${resTable(R.list.map((q, i) => [q, R.res[i]]).filter(x => x[1]))}</div></section>`;
-}
-function resTable(rows) {
-  return `<div class="tw"><table class="stack"><thead><tr><th>Question</th><th>You</th><th>Answer</th><th>Time</th><th>Result</th></tr></thead><tbody>${rows.map(([q, r]) => `<tr>
-    <td>${esc(q.q)}${r.fast ? '' : `<div class="how">${esc(q.h)}</div>`}</td><td class="m">${r.given ? esc(r.given.replace('-', '−')) : '–'}</td><td class="m">${esc(fmtA(q))}</td><td class="m">${secs(r.ms)}</td>
-    <td class="${r.fast ? 'r-f' : r.ok ? '' : 'r-x'}">${r.fast ? 'On target' : r.ok ? 'Slow' : r.given ? 'Miss' : 'Skipped'}</td></tr>`).join('')}</tbody></table></div>`;
+  <section class="band"><div class="wrap"><h2>Every question, with the steps</h2>${resTable(R.list.map((q, i) => [q, R.res[i]]).filter(x => x[1]))}</div></section>`;
 }
 function drawSprintRes() {
-  const res = R.res.filter(Boolean), miss = R.list.map((q, i) => [q, R.res[i]]).filter(x => x[1] && !x[1].ok), times = res.filter(r => r.ok).map(r => r.ms).sort((a, b) => a - b);
+  const all = R.list.map((q, i) => [q, R.res[i]]).filter(x => x[1]), res = all.map(x => x[1]), times = res.filter(r => r.ok).map(r => r.ms).sort((a, b) => a - b);
   const med = times.length ? times[Math.floor((times.length - 1) / 2)] : 0, best = P.best[R.scope] || 0;
   main.innerHTML = `<section class="hero"><div class="wrap">
     <p class="kicker">Sprint · ${esc(scopeName(R.scope))}</p>
@@ -735,35 +831,35 @@ function drawSprintRes() {
     <div class="stat"><b>${times.length ? secs(med) : '–'}</b><span>Median time</span></div>
     <div class="stat"><b>${times.length ? secs(times[0]) : '–'}</b><span>Fastest</span></div>
   </div></div></section>
-  ${miss.length ? `<section class="band"><div class="wrap"><h2>What you missed</h2>${resTable(miss)}</div></section>` : ''}`;
+  ${all.length ? `<section class="band"><div class="wrap"><h2>Every question, with the steps</h2>${resTable(all)}</div></section>` : ''}`;
 }
 
 function drawSprint() {
   const vals = SCOPES.map(s => P.best[s.k] || 0), mx = Math.max(1, ...vals);
   main.innerHTML = `<section class="hero"><div class="wrap two"><div>
       <p class="kicker">Sprint</p><h1>Sixty seconds, as many right as you can.</h1>
-      <p class="lead">Mixed questions against the clock. Sprint answers count toward each skill's level, so a daily sprint doubles as review. Misses go to your review queue.</p>
+      <p class="lead">Mixed questions against the clock, no pauses for steps. You'll see every question with its steps at the end, and misses go to your review queue. Sprint answers count toward each skill's level.</p>
       <h3 style="margin-top:24px">What to draw from</h3>
       <div class="picks">${SCOPES.map(s => `<button class="pick" data-act="scope" data-k="${s.k}" aria-pressed="${s.k === scope}">${esc(s.name)}</button>`).join('')}</div>
       <button data-act="sprint">Start the sprint</button>
       <p class="small muted" style="margin-top:10px">Press Enter to start.</p>
     </div><div class="panel">
-      <p class="small muted">Your bests</p>
+      <h3>Your bests</h3>
       <div class="bars">${SCOPES.map((s, i) => `<div class="br"><span>${esc(s.name)}</span><div class="tr"><div class="fl" style="width:${vals[i] / mx * 100}%"></div></div><b>${vals[i] || '–'}</b></div>`).join('')}</div>
-      <p class="small muted" style="margin-top:12px">A strong target: 25+ on Fast facts, 15+ on Percentages.</p>
+      <p class="small muted" style="margin-top:12px">Train each stage to Accurate before sprinting it; the sprint is for speed, the rounds are for learning.</p>
     </div></div></section>`;
 }
 
 function drawMisses() {
   const M = P.miss;
-  if (!M.length) { main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker">Misses</p><h1>Nothing to clear.</h1><p class="lead">Any question you miss, or answer at more than twice the target time, lands here. You clear it by getting it right on time in two separate rounds.</p><button data-act="home">Back to the path</button></div></section>`; return; }
+  if (!M.length) { main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker">Misses</p><h1>Nothing to clear.</h1><p class="lead">Any question you get wrong lands here with its steps. It clears once you get it right twice.</p><button data-act="home">Back to the path</button></div></section>`; return; }
   main.innerHTML = `<section class="hero"><div class="wrap">
     <p class="kicker">Misses</p><h1>${M.length} question${M.length > 1 ? 's' : ''} to clear.</h1>
-    <p class="lead">These are the exact questions you missed or answered slowly. Get each one right on time in two separate rounds and it drops off.</p>
+    <p class="lead">These are the exact questions you got wrong, with the steps. Read them, then review: each one clears once you get it right twice.</p>
     <div class="row" style="margin-top:16px"><button data-act="review">Review ${Math.min(12, M.length)} now</button></div>
   </div></section>
-  <section class="band"><div class="wrap">${M.map((m, i) => `<div class="mi"><div><div class="meta">${esc(byId[m.s] ? byId[m.s].name : '')} · cleared ${m.b} of 2</div><div class="qq">${esc(m.q)} = ${esc(fmtA(m))}</div></div>
-    <button class="ghost sm" data-act="drop" data-i="${i}" aria-label="Remove from misses">Remove</button><p class="how">${esc(m.h)}</p></div>`).join('')}</div></section>`;
+  <section class="band"><div class="wrap">${M.map((m, i) => `<div class="mi"><div><div class="meta">${esc(byId[m.s] ? byId[m.s].name : '')} · right ${m.b} of 2 times</div><div class="qq">${esc(m.q)} = ${esc(fmtA(m))}</div></div>
+    <button class="ghost sm" data-act="drop" data-i="${i}" aria-label="Remove from misses">Remove</button><div class="wk">${stepsHTML(m)}</div></div>`).join('')}</div></section>`;
 }
 
 function drawSheet() {
@@ -775,9 +871,9 @@ function drawSheet() {
     <div class="sec"><h2>Fractions as percents</h2><div class="fr">${FR.map(([n, d]) => `<div><span>${n}/${d}</span><b>${pctS(n / d * 100)}%</b></div>`).join('')}</div></div>
     <div class="sec"><h2>Zeros</h2>${li([['K', 'Thousand: 1,000', '3 zeros'], ['M', 'Million: 1,000,000', '6 zeros'], ['B', 'Billion: 1,000,000,000', '9 zeros'], ['T', 'Trillion', '12 zeros'], ['K × K', 'M', 'thousand × thousand = million'], ['K × M', 'B', 'and M × M = T'], ['B ÷ M', 'K', 'and M ÷ K = K'], ['B ÷ K', 'M', '1B ÷ 1K = 1M'], ['Rule', 'Multiply the digits and add the zeros; divide the digits and subtract the zeros.']], 'm')}</div>
     <div class="sec"><h2>Percent moves</h2>${li([['10%', 'Move the decimal one place left', '10% of 340 = 34'], ['5%', 'Half of 10%', '5% of 340 = 17'], ['1%', 'Move the decimal two places', '1% of 340 = 3.4'], ['Swap', 'x% of y = y% of x', '8% of 25 = 25% of 8 = 2'], ['Change', '(new − old) ÷ old', '80 → 92: 12 ÷ 80 = 15%'], ['Points', 'A plain difference between two percents', '12% → 15% is +3 points, +25%'], ['Reverse', 'Divide by the multiplier', '150 after +25%: 150 ÷ 1.25 = 120'], ['Stacking', 'a + b + a × b ÷ 100', '+10% then +20% = 32%'], ['Revenue', 'Profit ÷ margin', '30 at a 20% margin → 150']])}</div>
-    <div class="sec"><h2>Multiplier shortcuts</h2>${li([['× 5', '× 10 ÷ 2'], ['× 25', '× 100 ÷ 4'], ['× 125', '× 1,000 ÷ 8'], ['× 15', '× 10, plus half'], ['× 9', '× 10, minus once'], ['× 11', '× 10, plus once'], ['× 12', '× 10, plus double'], ['÷ 5', '× 2 ÷ 10'], ['÷ 25', '× 4 ÷ 100'], ['× 52', '× 50, plus × 2'], ['× 365', '× 360, plus × 5']], 'm')}</div>
+    <div class="sec"><h2>Multiplier shortcuts</h2>${li([['× 5', '× 10 ÷ 2'], ['× 25', '× 100 ÷ 4'], ['× 125', '× 1,000 ÷ 8'], ['× 15', '× 10, plus half'], ['× 9', '× 10, minus once'], ['× 11', '× 10, plus once'], ['× 12', '× 10, plus double'], ['÷ 5', '× 2 ÷ 10'], ['÷ 25', '× 4 ÷ 100'], ['× 52', '× 50, plus × 2'], ['× 365', '× 300 + × 60 + × 5']], 'm')}</div>
     <div class="sec"><h2>Growth</h2>${li([['Rule of 72', 'Years to double ≈ 72 ÷ rate', '2% → 36 · 3% → 24 · 4% → 18 · 6% → 12 · 8% → 9 · 9% → 8 · 12% → 6 · 18% → 4 · 24% → 3'], ['Squares', '1.05² ≈ 1.10 · 1.1² = 1.21 · 1.15² ≈ 1.32 · 1.2² = 1.44 · 1.25² ≈ 1.56 · 1.5² = 2.25'], ['Cubes', '1.1³ ≈ 1.33 · 1.2³ ≈ 1.73']])}</div>
-    <div class="sec"><h2>Time and scale anchors</h2>${li([['Year', '52 weeks · 12 months · 365 days ≈ 360 + 5'], ['Work', 'About 250 working days and 2,000 working hours a year (50 weeks × 40 hours)'], ['Hours', '8,760 in a year · 1,440 minutes in a day'], ['People', 'US about 340M, often rounded to 330M or 300M in cases · world about 8B'], ['Squares', '11² … 25²: 121, 144, 169, 196, 225, 256, 289, 324, 361, 400, 441, 484, 529, 576, 625']])}</div>
+    <div class="sec"><h2>Time and scale anchors</h2>${li([['Year', '52 weeks · 12 months · 365 days'], ['Work', 'About 250 working days and 2,000 working hours a year (50 weeks × 40 hours)'], ['Hours', '8,760 in a year · 1,440 minutes in a day'], ['People', 'US about 340M, often rounded to 330M or 300M in cases · world about 8B'], ['Squares', '11² … 25²: 121, 144, 169, 196, 225, 256, 289, 324, 361, 400, 441, 484, 529, 576, 625']])}</div>
     <div class="sec"><h2>Habits that prevent mistakes</h2>${li([['Units', 'Say the unit with every number: "12 million customers", not "12".'], ['Zeros', 'Count the zeros before you say the answer.'], ['Rounding', 'Round one number up and the other down so the errors cancel, and say how far you rounded.'], ['Check', 'Compare with an anchor: is this bigger than the whole market? More than one per person?'], ['Pace', 'Talk through the setup, then compute in silence. Never compute while explaining.']])}</div>
   </div></section>`;
 }
@@ -800,6 +896,7 @@ main.addEventListener('click', e => {
   const a = b.dataset.act;
   if (a === 'train') startTrain(b.dataset.s);
   else if (a === 'sel') { sel = b.dataset.s; R = null; render(); scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+  else if (a === 'another') render();
   else if (a === 'quit') quit();
   else if (a === 'next') next();
   else if (a === 'home') { R = null; if (route() !== 'home') location.hash = 'home'; else render(); scrollTo(0, 0); }
@@ -809,6 +906,7 @@ main.addEventListener('click', e => {
   else if (a === 'drop') { P.miss.splice(+b.dataset.i, 1); save(); render(); }
   else if (a === 'reset') $('#dlg').showModal();
 });
+main.addEventListener('change', e => { if (e.target.id === 'auto') { opt.auto = e.target.checked; try { localStorage.setItem('casemath.opt', JSON.stringify(opt)); } catch (x) {} e.target.blur(); } });
 $('#dno').addEventListener('click', () => $('#dlg').close());
 $('#dyes').addEventListener('click', () => { P = fresh(); sel = null; save(); $('#dlg').close(); R = null; render(); });
 $('#nav').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (R) { clearTimeout(tm); R = null; } if (a.getAttribute('href') === '#' + route()) { e.preventDefault(); render(); scrollTo(0, 0); } });
@@ -822,7 +920,7 @@ document.addEventListener('keydown', e => {
     if (/^\d$/.test(K)) k = K; else if (K === '.') k = '.'; else if (/^[kmb]$/i.test(K)) k = K.toUpperCase(); else if (K === '-' || K === '−') k = '-';
     else if (K === 'Backspace') k = 'del'; else if (K === 'Enter') k = e.repeat ? null : 'enter'; else if (K === 'Escape') { quit(); return; }
     if (K === 'Enter' || k) e.preventDefault();
-    if (k) { press(k); const btn = document.querySelector(`.pad [data-k="${k === 'enter' ? 'enter' : k}"]`); if (btn) { btn.classList.add('hit'); setTimeout(() => btn.classList.remove('hit'), 90); } }
+    if (k) { press(k); const btn = document.querySelector(`.pad [data-k="${k}"]`); if (btn) { btn.classList.add('hit'); setTimeout(() => btn.classList.remove('hit'), 90); } }
     return;
   }
   if (K !== 'Enter' || e.repeat || Date.now() < guard || (document.activeElement && document.activeElement !== document.body)) return;
