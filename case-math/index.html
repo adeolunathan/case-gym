@@ -511,7 +511,7 @@ const SK = [
     al.push(v >= 1000 ? ['In words', `${cm(v)} ${W[f]} is ${words(full)}, which is ${cm(a, 6)} ${W[to]}`] : ['Part of one', `${cm(v)} out of the 1,000 ${W[f]}s in a ${W[to]}: ${cm(v)}/1,000 = ${cm(a, 6)}`],
      ['Count the zeros', `Write it out: ${cm(full)}. A ${W[to]} is ${cm(10 ** E[to])}, so ${cm(full)} ÷ ${cm(10 ** E[to])} = ${cm(a, 6)}`]);
     chk = `Check: going to a bigger unit, the number must get smaller.`; } }
-  return {q, a, w, m: f === 'n' ? 'Move the decimal' : 'Move the decimal 3 places', alts: pick3(...al), chk, u: ' ' + to, hint: `Answer as a plain number of ${to}`}; }},
+  return {q, a, w, m: f === 'n' ? 'Move the decimal' : 'Move the decimal 3 places', alts: pick3(...al), chk, u: to}; }},
 
 {id: 'smul', st: 1, name: 'Price × big volume', t: 4, hint: ZH,
  why: 'Revenue is price × volume, and the volume is usually in millions.',
@@ -845,9 +845,21 @@ const fill = (sk, q) => { q.s = sk.id; if (!q.tol && sk.tol) q.tol = sk.tol; if 
 const newQ = sk => fill(sk, sk.gen());
 const exOf = sk => sk.exs.map(x => fill(sk, sk.mk(...x)));
 const mn = s => String(s).replace(/^-/, '−');
-const fmtA = q => { const v = q.tol && q.tol.rel ? sig(q.a) : q.a, s = q.u === '%' ? pctS(v) + '%' : q.u ? cm(v, 6) + q.u : big(v); return (q.tol && q.tol.rel ? '≈ ' : '') + mn(s); };
-const parse = s => { s = String(s).replace(/−/g, '-').replace(/[,\s$]/g, '').replace(/%$/, '').toLowerCase(); const m = s.match(/^(-?)(\d+\.?\d*|\.\d+)(k|m|bn|b|t)?$/); if (!m) return NaN;
-  return clean((m[1] ? -1 : 1) * parseFloat(m[2]) * ({k: 1e3, m: 1e6, b: 1e9, bn: 1e9, t: 1e12}[m[3]] || 1)); };
+const UE = {K: 3, M: 6, B: 9};
+/* The K, M or B a question wants its answer in, if any. Misses saved before version 4 wrote it as ' M'. */
+const unitL = q => { const u = String(q.u || '').trim(); return UE[u] ? u : ''; };
+const hintOf = q => { const L = unitL(q); return L ? `Answer in ${L}. The ${L} is optional: 1.5 and 1.5${L} both count.` : q.hint || ''; };
+const fmtA = q => { const v = q.tol && q.tol.rel ? sig(q.a) : q.a, L = unitL(q), s = q.u === '%' ? pctS(v) + '%' : L ? cm(v, 6) + L : q.u ? cm(v, 6) + q.u : big(v); return (q.tol && q.tol.rel ? '≈ ' : '') + mn(s); };
+/* Read a typed answer. Normally K, M and B scale the number: 1.2M is 1,200,000.
+   When the question asks for the answer in K, M or B (L), the number is already in that unit:
+   its letter is optional, and any other letter is a different unit, so it does not match. */
+const parse = (s, L) => { s = String(s).replace(/−/g, '-').replace(/[,\s$]/g, '').replace(/%$/, '').toLowerCase(); const m = s.match(/^(-?)(\d+\.?\d*|\.\d+)(k|m|bn|b|t)?$/); if (!m) return NaN;
+  const n = (m[1] ? -1 : 1) * parseFloat(m[2]), g = m[3] === 'bn' ? 'b' : m[3];
+  if (L) return !g || g === L.toLowerCase() ? clean(n) : NaN;
+  return clean(n * ({k: 1e3, m: 1e6, b: 1e9, t: 1e12}[g] || 1)); };
+/* An answer written in K, M or B when the question wants a different one of them: that letter, and the amount in the unit asked for. */
+const otherUnit = (q, s) => { const L = unitL(q), m = String(s).replace(/[,\s]/g, '').match(/^(\d+\.?\d*|\.\d+)([KMB])$/i); if (!L || !m) return null;
+  const g = m[2].toUpperCase(); return g === L ? null : {g, x: clean(parseFloat(m[1]) * 10 ** (UE[g] - UE[L]))}; };
 const right = (q, x) => { if (isNaN(x)) return false; const t = q.tol || {}, d = Math.abs(x - q.a);
   return t.abs ? d <= t.abs + 1e-9 : t.rel ? d <= t.rel * Math.abs(q.a) + 1e-9 : d <= 1e-9 * Math.max(1, Math.abs(q.a)); };
 const wordy = q => q.length > 22 ? 'q3' : q.length > 12 ? 'q2' : '';
@@ -953,7 +965,7 @@ function submit(skip) {
   if (!R || R.done) return;
   if (R.fb) { next(); return; }
   if (!skip && !R.input) return;
-  const q = cur(), ms = performance.now() - R.t0, given = skip ? '' : R.input, ok = !skip && right(q, parse(given)), fast = ok && ms <= goal(q.s) * 1000;
+  const q = cur(), ms = performance.now() - R.t0, given = skip ? '' : R.input, ok = !skip && right(q, parse(given, unitL(q))), fast = ok && ms <= goal(q.s) * 1000;
   record(q, ok, ms);
   R.res[R.i] = {ok, fast, ms, given};
   R.fb = ok ? 'ok' : 'miss'; R.fbAt = performance.now();
@@ -994,7 +1006,9 @@ function paintFb(q, given, ms) {
   const a = $('#ans'), f = $('#fb'), G = goal(q.s); if (!a || !f) return;
   a.classList.add(R.fb === 'miss' ? 'no' : 'ok');
   const tt = $('#tt'); if (tt) tt.textContent = secs(ms);
-  const head = R.fb === 'miss' ? `<p class="no">${given ? 'Not ' + esc(given.replace('-', '−')) + '.' : 'Skipped.'} The answer is ${esc(fmtA(q))}.</p>` : `<p class="ok">Right · ${secs(ms)} <span class="small muted" style="font-weight:400">goal ${G} s</span></p>`;
+  const ou = R.fb === 'miss' && given ? otherUnit(q, given) : null;
+  const head = R.fb === 'miss' ? `<p class="no">${given ? 'Not ' + esc(given.replace('-', '−')) + '.' : 'Skipped.'} The answer is ${esc(fmtA(q))}.</p>`
+    + (ou && right(q, ou.x) ? `<p class="small">${esc(given)} is the right amount, but written in ${ou.g}. This question asks for ${unitL(q)}, so convert it: ${esc(fmtA(q))}.</p>` : '') : `<p class="ok">Right · ${secs(ms)} <span class="small muted" style="font-weight:400">goal ${G} s</span></p>`;
   const pg = $('#pg'); if (pg) pg.classList.add('rev');
   const last = R.mode !== 'sprint' && R.i + 1 >= R.list.length;
   f.innerHTML = head + stepsHTML(q, R.fb === 'miss' ? 'How to solve it' : 'One way to solve it') + (R.fb === 'ok' ? '<p class="small muted">Compare these with how you did it. Any of them is fine; use the one that feels fastest.</p>' : '') +
@@ -1026,7 +1040,7 @@ function drawPlay() {
       <div class="q ${wordy(q.q)}" id="q" aria-live="polite">${esc(q.q)}</div>
       <div class="tb"><div class="tbar"><i id="tbi"></i></div><span id="tt">0.0 s</span><small>goal ${goal(q.s)} s</small></div>
       <div class="ans" id="ans" aria-label="Your answer"><span id="av"></span><span class="caret"></span></div>
-      <p class="hint">${esc(q.hint || '')}</p>
+      <p class="hint">${esc(hintOf(q))}</p>
       <div class="fb" id="fb" role="status"></div>
     </div><div class="padw">
       <div class="pad">${KEYS.map(([k, c, l, al]) => `<button type="button" class="${c || ''}" data-k="${k}"${al ? ` aria-label="${al}"` : ''}>${l || k}</button>`).join('')}</div>
@@ -1080,7 +1094,7 @@ function drawHome() {
         return `<div class="stage"><div class="spread"><h3>Stage ${i + 1} · ${g.name}</h3><span class="small muted">${dn} of ${ks.length} accurate</span></div><p class="small muted">${g.intro}</p>
         <div class="sk hd"><span>Skill</span><span>Level</span><span>Median / goal</span><span>Right</span><span></span></div>${ks.map(rows).join('')}</div>`; }).join('')}
     </div></section>
-    <section class="band"><div class="wrap spread"><p class="small muted">Progress ${ref ? 'is saved to your account' : 'is saved in this browser'}. Version 3.</p><button class="danger sm" data-act="reset">Reset all progress</button></div></section>`;
+    <section class="band"><div class="wrap spread"><p class="small muted">Progress ${ref ? 'is saved to your account' : 'is saved in this browser'}. Version 4.</p><button class="danger sm" data-act="reset">Reset all progress</button></div></section>`;
 }
 
 function resTable(rows) {

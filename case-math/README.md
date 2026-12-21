@@ -14,7 +14,7 @@ A mental math trainer for consulting case interviews. It runs as one HTML file w
 - **Sprint**: 60 seconds of answering time on mixed questions, with a personal best for each stage. After each answer the solution stays up and the clock stops until you press Next; every question is listed again at the end.
 - **Cheat sheet**: fraction-to-percent table, zero rules, percent moves, multiplier shortcuts, rule of 72 and time anchors.
 
-Answers accept K, M and B for zeros (`1.2M`, `450K`), plus a minus sign and decimals. Estimation skills accept anything within the stated tolerance.
+Answers accept K, M and B for zeros (`1.2M`, `450K`), plus a minus sign and decimals. Estimation skills accept anything within the stated tolerance. When a question asks for the answer in K, M or B ("280,000 in M"), the number is read in that unit and its letter is optional: `0.28` and `0.28M` both count. The same amount in a different unit (`280K`) is marked wrong, with a note that it is the right amount in the wrong unit.
 
 ## Where progress lives
 
@@ -25,7 +25,7 @@ Progress is saved in browser storage. When the page runs as a claude.ai artifact
 Each skill in the `SK` array has:
 
 - `ways`: the methods shown on the home page, as `[name, how, example]`.
-- `mk(...)`: builds one question from its numbers and returns `{q, a, m, w, alts, chk}`: the question text, the numeric answer, the name of the method used, its steps (ending at the answer), other ways as `[name, text]` pairs (each must end at the answer), and optional check notes. Optional fields are `tol` (`{abs}` or `{rel}`), `u` (answer unit) and `hint`.
+- `mk(...)`: builds one question from its numbers and returns `{q, a, m, w, alts, chk}`: the question text, the numeric answer, the name of the method used, its steps (ending at the answer), other ways as `[name, text]` pairs (each must end at the answer), and optional check notes. Optional fields are `tol` (`{abs}` or `{rel}`), `u` (answer unit: `K`, `M` or `B` means the answer is a number of that unit; `%`, ` pts` or ` yrs` are display only) and `hint`.
 - `gen()`: picks random numbers and calls `mk`. `exs` lists the arguments for the worked examples.
 
 A skill's `t` is its sharp time in seconds; the goal time is twice that.
