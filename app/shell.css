@@ -1,0 +1,67 @@
+/* Case gym: page-wide rules, the header and the workspace picker.
+   Each workspace keeps its own styles, scoped to its id: math/math.css (#math) and biz/biz.css (#biz). */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--layer:light-dark(#f4f4f4,#262626);--layer2:light-dark(#e0e0e0,#393939);--ink:light-dark(#161616,#f4f4f4);--soft:light-dark(#525252,#c6c6c6);--faint:light-dark(#6f6f6f,#a8a8a8);--rule:light-dark(#e0e0e0,#393939);--rule2:light-dark(#8d8d8d,#6f6f6f);--acc:light-dark(#0f62fe,#78a9ff);--acc2:light-dark(#0043ce,#a6c8ff);--accs:light-dark(#edf5ff,#001d6c);--red:light-dark(#da1e28,#ff8389);--reds:light-dark(#fff1f1,#2d0709);--on:light-dark(#fff,#161616);--shell:#161616;--sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
+.ws[hidden],[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Header: Case gym (back to the picker), the workspace's name, its tabs, the save status and Claude's own controls */
+claude-header,.bar{display:flex;align-items:stretch;height:48px;background:var(--shell);color:#f4f4f4;position:sticky;top:0;z-index:5;border-bottom:1px solid #393939;padding:0 max(16px,env(safe-area-inset-left,0px));--claude-color:#f4f4f4;--claude-background:transparent;--claude-radius:0;--claude-height:48px;--claude-font-family:var(--sans)}
+.brand{color:#f4f4f4;text-decoration:none;font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px;padding:0 16px;margin-left:-16px;border-right:1px solid #393939;flex:none;white-space:nowrap}
+.brand:hover{background:#262626}
+.brand:focus-visible,.bar nav a:focus-visible{outline:2px solid #78a9ff;outline-offset:-2px}
+.gi{display:grid;grid-template-columns:repeat(2,6px);gap:2px;flex:none}
+.gi b{width:6px;height:6px;background:currentColor}
+.wsn{display:flex;align-items:center;padding:0 16px;color:#c6c6c6;font-size:14px;border-right:1px solid #393939;white-space:nowrap;flex:none}
+.bar nav{display:flex;flex:1;overflow-x:auto;scrollbar-width:none}
+.bar nav a{color:#c6c6c6;text-decoration:none;padding:0 14px;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:6px;border-bottom:3px solid transparent;border-top:3px solid transparent;flex:none}
+.bar nav a:hover{background:#262626;color:#f4f4f4}
+.bar nav a[aria-current=page]{color:#f4f4f4;border-bottom-color:#4589ff;background:#262626}
+.bar nav a span:not(:empty){font:500 12px var(--mono);background:#da1e28;color:#fff;padding:0 5px}
+.sync{font-size:12px;color:#a8a8a8;display:flex;align-items:center;flex:none;padding-left:12px}
+@media(max-width:760px){.sync{display:none}}
+.cc{display:flex;align-items:center;flex:none;margin-left:auto}
+/* Phones: Claude's own controls (people, Comment, Share) take a third of the bar, so the tabs get a row of their own below the name */
+@media(max-width:600px){
+  claude-header,.bar{flex-wrap:wrap;height:auto;position:static}
+  .brand{min-height:48px;border-right:0}
+  .wsn{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;padding:0 0 0 4px;border-right:0}
+  .bar nav{order:1;flex:1 0 100%;height:44px;border-top:1px solid #393939}
+  .bar nav a{flex:1 0 auto;justify-content:center;padding:0 8px}
+}
+
+/* The workspace picker */
+#pick .wrap{max-width:1240px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left,0px))}
+@media(max-width:600px){#pick .wrap{padding:0 16px}}
+#pick .hero{padding:36px 0 32px;border-bottom:1px solid var(--rule)}
+#pick .kicker{font-size:14px;color:var(--soft);margin:0 0 10px}
+#pick h1{font-size:clamp(30px,4.2vw,44px);line-height:1.1;font-weight:500;margin:0 0 .5rem;max-width:24ch}
+#pick .lead{font-size:17px;color:var(--soft);max-width:60ch;margin:0}
+#pick .band{padding:32px 0 40px}
+#pick .wsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px}
+#pick .wsp{background:var(--layer);border-top:2px solid var(--ink);padding:18px 24px 24px;display:flex;flex-direction:column}
+#pick .wsp.last{border-top-color:var(--acc)}
+#pick .wk{font-size:13px;color:var(--soft);margin:0 0 6px;min-height:20px}
+#pick .wsp.last .wk{color:var(--acc);font-weight:500}
+#pick h2{font-size:26px;line-height:1.2;font-weight:500;margin:0 0 6px}
+#pick h2 a{color:var(--ink);text-decoration:none}
+#pick h2 a:hover{text-decoration:underline;text-underline-offset:4px}
+#pick .wsp>p.what{color:var(--soft);margin:0 0 18px;max-width:54ch}
+#pick .fig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 16px;border-top:1px solid var(--rule)}
+#pick .fig div{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+#pick .fig dt{font-size:13px;color:var(--soft)}
+#pick .fig dd{margin:0;font:400 26px/1.25 var(--mono)}
+#pick .fig dd.warn{color:var(--red)}
+#pick .nx{margin:0 0 20px;font-size:15px}
+#pick .nx span{color:var(--soft)}
+#pick .go{display:inline-flex;align-items:center;align-self:flex-start;margin-top:auto;min-height:48px;padding:0 48px 0 16px;background:var(--acc);color:var(--on);text-decoration:none;font:500 15px var(--sans)}
+#pick .go:hover{background:var(--acc2)}
+#pick a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#pick .foot{padding:0 0 40px;color:var(--faint);font-size:13px}
+
+/* Printing: only the cheat sheet pages print (see biz/biz.css) */
+@page{size:A4;margin:0}
+@media print{:root{color-scheme:light}body{background:#fff}claude-header,.bar{display:none!important}}

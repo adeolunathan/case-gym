@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case gym</title>
+<meta name="claude:search" content="Case gym: a training app for consulting case interviews with two workspaces. Case math gym drills mental math, from zeros and percentages to chained case math, with timed reps on a keypad and step-by-step solutions. Case business gym teaches how businesses make money and ten classic case situations through lessons, drills, flashcards and one-page cheat sheets. A workspace picker opens each one; dark header, square consulting-deck panels in IBM Plex.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="math/math.css">
+<link rel="stylesheet" href="biz/biz.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<claude-header class="bar">
+  <a class="brand" href="#gym" title="All workspaces"><i class="gi" aria-hidden="true"><b></b><b></b><b></b><b></b></i>Case gym</a>
+  <span class="wsn" id="wsn" hidden></span>
+  <nav class="scroll" id="nav" aria-label="Sections" hidden></nav>
+  <span class="sync" id="sync">Saved in this browser</span>
+  <span class="cc"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></span>
+</claude-header>
+<div class="ws" id="pick"><main id="pg"><div class="wrap"><p>Loading the gym…</p></div></main></div>
+<div class="ws" id="math" hidden>
+  <main id="mm"></main>
+  <dialog id="dlg"><h3>Reset all math progress?</h3><p class="muted">Every math skill goes back to Not started, and your sprint bests, misses and streak are cleared. Case business gym keeps its progress. This can’t be undone.</p><div class="row"><button class="ghost sm" id="dno">Cancel</button><button class="danger sm" id="dyes">Reset math progress</button></div></dialog>
+</div>
+<div class="ws" id="biz" hidden>
+  <main id="mb"></main>
+  <dialog id="bdlg"><h3>Reset all business progress?</h3><p class="muted">Every business skill goes back to Not started, and your sprint bests, misses, flashcards and streak are cleared. Case math gym keeps its progress. This can’t be undone.</p><div class="row"><button class="ghost sm" id="bdno">Cancel</button><button class="danger sm" id="bdyes">Reset business progress</button></div></dialog>
+</div>
+<script src="shell.js"></script>
+<script src="math/math.js"></script>
+<script src="biz/gen.js"></script>
+<script src="biz/s1.js"></script>
+<script src="biz/s2.js"></script>
+<script src="biz/sheets.js"></script>
+<script src="biz/cards.js"></script>
+<script src="biz/app.js"></script>
+<script>GYM.boot();</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+/* Case math gym workspace: its styles, scoped to #math so they never touch the other workspaces. Page-wide rules and the header are in ../shell.css. */
+#math{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
+#math h1,#math h2,#math h3{margin:0 0 .5rem;font-weight:600}
+#math h1{font-size:clamp(30px,4.2vw,44px);line-height:1.1;font-weight:500;max-width:24ch}
+#math h2{font-size:22px;line-height:1.25}
+#math h3{font-size:17px;line-height:1.3}
+#math p{margin:0 0 .75rem}
+#math a{color:var(--acc);text-underline-offset:3px}
+#math code{font-family:var(--mono);overflow-wrap:anywhere}
+#math .wrap{max-width:1240px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left,0px))}
+@media(max-width:600px){#math .wrap{padding:0 16px}}
+#math .scroll{overflow-x:auto}
+#math .muted{color:var(--soft)}
+#math .small{font-size:14px}
+#math .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#math .spread{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
+
+/* Buttons and controls: rectangular, Carbon style */
+#math button{font:500 15px var(--sans);background:var(--acc);color:var(--on);border:1px solid transparent;border-radius:0;padding:0 48px 0 16px;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left}
+#math button:hover{background:var(--acc2)}
+#math button.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+#math button.ghost:hover{background:var(--ink);color:var(--bg)}
+#math button.danger{background:transparent;color:var(--red);border-color:var(--red)}
+#math button.danger:hover{background:var(--red);color:#fff}
+#math button.sm{min-height:44px;padding:0 16px;font-size:14px}
+#math button.link{background:none;border:0;color:var(--ink);padding:0;min-height:44px;font:500 16px var(--sans);text-align:left}
+#math button.link:hover{color:var(--acc);background:none;text-decoration:underline}
+#math button.pick{background:transparent;color:var(--ink);border:1px solid var(--rule2);min-height:44px;padding:0 14px;font:400 14px var(--sans);margin:0 -1px -1px 0}
+#math button.pick:hover{background:var(--layer)}
+#math button.pick[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);position:relative}
+#math button:focus-visible,#math a:focus-visible,#math summary:focus-visible,#math input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#math details summary{cursor:pointer;color:var(--acc);font-size:14px;font-weight:500;padding:8px 0;list-style-position:inside}
+#math details summary:hover{text-decoration:underline}
+
+/* Page heads: action titles, like a slide */
+#math .hero{padding:36px 0 40px;border-bottom:1px solid var(--rule)}
+#math .band{padding:32px 0}
+#math .band+.band{border-top:1px solid var(--rule)}
+#math .kicker{font-size:14px;color:var(--soft);margin-bottom:10px}
+#math .lead{font-size:17px;color:var(--soft);max-width:60ch}
+#math .two{display:grid;gap:40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:900px){#math .two{grid-template-columns:minmax(0,1fr);gap:28px}}
+#math .ways{list-style:none;padding:0;margin:8px 0 20px;border-top:1px solid var(--rule);counter-reset:m}
+#math .ways li{counter-increment:m;display:grid;grid-template-columns:2em minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--rule)}
+#math .ways li::before{content:counter(m);font:400 15px/1.5 var(--mono);color:var(--acc)}
+#math .ways b{display:block;font-weight:600}
+#math .ways span{display:block;color:var(--soft);font-size:15px}
+#math .ways code{display:block;font-size:14px;margin-top:3px;color:var(--ink)}
+#math .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));border-top:1px solid var(--rule);margin-top:22px}
+#math .mini div{padding:10px 12px 8px 0;border-bottom:1px solid var(--rule)}
+#math .mini span{display:block;font-size:13px;color:var(--soft)}
+#math .mini b{font:400 18px/1.3 var(--mono);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#math .mini small{font:400 13px var(--sans);color:var(--soft)}
+#math .panel{background:var(--layer);border-top:2px solid var(--ink);padding:20px 24px 16px}
+#math .panel h3{margin:0 0 4px}
+#math .exq{font:400 clamp(24px,3vw,32px)/1.2 var(--mono);margin:4px 0 8px;overflow-wrap:anywhere}
+#math .exq.w{font:500 clamp(18px,2vw,22px)/1.35 var(--sans)}
+#math .exa{font-size:15px;margin:4px 0 0}
+#math .exa b{font:500 17px var(--mono);color:var(--acc)}
+#math .panel .ex+.ex{border-top:1px solid var(--rule2);margin-top:16px;padding-top:16px}
+#math .try{border-top:2px solid var(--ink);margin-top:22px;padding-top:14px}
+#math .sample{font:400 clamp(30px,4.6vw,48px)/1.1 var(--mono);margin:6px 0 4px;overflow-wrap:anywhere}
+#math .sample.w{font:500 clamp(20px,2.4vw,26px)/1.3 var(--sans)}
+#math .sample-a{font:400 clamp(22px,3vw,30px)/1.2 var(--mono);color:var(--acc);margin:4px 0 6px}
+
+/* Worked steps */
+#math .steps{list-style:none;padding:0;margin:6px 0 10px;counter-reset:s;border-top:1px solid var(--rule)}
+#math .steps li{counter-increment:s;display:grid;grid-template-columns:1.9em minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--rule);font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}
+#math .steps li::before{content:counter(s);font:400 14px/1.6 var(--mono);color:var(--acc)}
+#math .alt{font-size:15px;color:var(--soft);margin:0 0 10px;border-left:3px solid var(--rule2);padding:2px 0 2px 12px}
+#math .mh{font-size:14px;color:var(--soft);margin:14px 0 0}
+#math .mh b{color:var(--ink);font-weight:600}
+#math .ow{list-style:none;padding:0;margin:6px 0 12px;border-top:1px solid var(--rule)}
+#math .ow li{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:2px 16px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+#math .ow li b{font-weight:600}
+@media(max-width:640px){#math .ow li{grid-template-columns:minmax(0,1fr)}}
+#math .alt b{color:var(--ink);font-weight:600}
+
+/* Key figures */
+#math .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));border-top:1px solid var(--rule)}
+#math .stat{padding:14px 16px 4px;border-right:1px solid var(--rule)}
+#math .stat:first-child{padding-left:0}
+#math .stat:last-child{border-right:0}
+#math .stat b{display:block;font:400 32px/1.1 var(--mono)}
+#math .stat b.hot{color:var(--acc)}
+#math .stat b.warn{color:var(--red)}
+#math .stat span{color:var(--soft);font-size:14px}
+@media(max-width:520px){#math .stat{border-right:0;padding-left:0;border-bottom:1px solid var(--rule);padding-bottom:12px}}
+
+/* Path */
+#math .stage{margin-top:28px;border-top:2px solid var(--ink);padding-top:12px}
+#math .stage>p{max-width:72ch}
+#math .sk{display:grid;grid-template-columns:minmax(0,1fr) 11em 8em 4em 6.5em;gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--rule);font-size:15px}
+#math .sk.hd{font-size:13px;color:var(--soft);padding:8px 0;border-bottom-color:var(--ink)}
+#math .sk.cur{box-shadow:inset 3px 0 0 var(--acc);padding-left:12px;background:var(--accs)}
+#math .sk .tm,#math .sk .ac{font:400 14px var(--mono)}
+#math .sk .tm small{color:var(--soft)}
+#math .lv{display:flex;align-items:center;gap:8px;font-size:14px}
+#math .meter{display:inline-flex;gap:2px;flex:none}
+#math .meter i{width:14px;height:8px;background:var(--layer2)}
+#math .meter i.on{background:var(--acc)}
+#math .meter.l4 i.on{background:var(--ink)}
+@media(max-width:700px){#math .sk{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0}#math .sk.hd{display:none}#math .sk .lv{grid-row:2}#math .sk .tm{grid-row:2;grid-column:2;text-align:right}#math .sk .ac{display:none}#math .sk>button.sm{grid-row:1;grid-column:2}}
+
+/* Play */
+#math .play{padding:20px 0 40px}
+#math .ptop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#math .ptop b{font-weight:600}
+#math .dots{display:flex;gap:3px;margin:12px 0 22px}
+#math .dots i{flex:1;height:6px;background:var(--layer2)}
+#math .dots i.f{background:var(--acc)}
+#math .dots i.x{background:var(--red)}
+#math .dots i.c{background:var(--ink)}
+#math .pg{display:grid;gap:32px;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:start}
+@media(max-width:900px){#math .pg{grid-template-columns:minmax(0,1fr);gap:18px}#math .pg.rev .padw{display:none}}
+#math .tag{font-size:13px;color:var(--soft);min-height:20px;margin:0}
+#math .q{font:400 clamp(40px,7vw,72px)/1.1 var(--mono);margin:4px 0 18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#math .q.q2{font-size:clamp(30px,4.4vw,48px)}
+#math .q.q3{font:500 clamp(21px,2.6vw,28px)/1.35 var(--sans);max-width:34ch}
+#math .tb{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#math .tbar{flex:1;height:4px;background:var(--layer2)}
+#math .tbar i{display:block;height:100%;width:0;background:var(--ink)}
+#math .tb.past .tbar i{background:var(--rule2)}
+#math #tt{font:400 15px var(--mono);min-width:4em;text-align:right}
+#math .tb small{font-size:13px;color:var(--soft);white-space:nowrap}
+#math .clock{font:400 32px var(--mono)}
+#math .ans{font:400 clamp(30px,5vw,44px)/1.2 var(--mono);background:var(--layer);border-bottom:2px solid var(--rule2);padding:10px 16px;min-height:1.75em;display:flex;align-items:center}
+#math .ans.ok{border-bottom-color:var(--acc);background:var(--accs)}
+#math .ans.no{border-bottom-color:var(--red);background:var(--reds)}
+#math .caret{display:inline-block;width:2px;height:1em;background:var(--ink);margin-left:3px;animation:blink 1s steps(1) infinite}
+#math .ans.ok .caret,#math .ans.no .caret{display:none}
+@keyframes blink{50%{opacity:0}}
+#math .hint{font-size:14px;color:var(--soft);margin:8px 0 0;min-height:21px}
+#math .fb{margin-top:14px}
+#math .fb>p:first-child{font-size:18px;margin:0 0 4px}
+#math .fb .ok{color:var(--acc);font-weight:600}
+#math .fb .no{color:var(--red);font-weight:600}
+#math .fb .no+.mh+.steps{border-top-color:var(--red)}
+#math .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule2);border:1px solid var(--rule2)}
+#math .pad button{min-height:58px;padding:0;justify-content:center;background:var(--bg);color:var(--ink);border:0;font:400 24px var(--mono);touch-action:manipulation;text-align:center}
+#math .pad button:hover{background:var(--layer)}
+#math .pad button:active,#math .pad button.hit{background:var(--layer2)}
+#math .pad .u{color:var(--acc);font-weight:500}
+#math .pad .sk2{font:400 15px var(--sans);color:var(--soft)}
+#math .pad .ent{grid-column:span 3;background:var(--acc);color:var(--on);font:500 17px var(--sans)}
+#math .pad .ent:hover,#math .pad .ent.hit{background:var(--acc2)}
+#math .kb{font-size:13px;color:var(--faint);margin:10px 0 0}
+#math .nextbar{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--bg);border-top:1px solid var(--rule);padding:12px 0 14px;margin-top:8px}
+@media(max-width:900px){#math .kb{display:none}#math .pad button{min-height:54px}}
+@media(hover:none){#math .kb{display:none}}
+
+/* Tables */
+#math .tw{overflow-x:auto}
+#math table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+#math th,#math td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+#math th{font-weight:600;font-size:13px;border-bottom:1px solid var(--ink)}
+#math td.m{font-family:var(--mono);font-size:15px}
+#math td .steps li{font-size:15px}
+#math td.r-f{color:var(--acc);font-weight:600}
+#math td.r-x{color:var(--red);font-weight:600}
+#math td:first-child{min-width:16em}
+
+/* Bars */
+#math .bars{border-top:1px solid var(--rule)}
+#math .br{display:grid;grid-template-columns:13em minmax(0,1fr) 3em;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+#math .br b{font:400 15px var(--mono);text-align:right}
+#math .br .tr{height:14px}
+#math .br .fl{height:100%;background:var(--acc)}
+@media(max-width:560px){#math .br{grid-template-columns:8.5em minmax(0,1fr) 2.5em;font-size:14px}}
+#math .picks{display:flex;flex-wrap:wrap;margin:16px 0 24px;padding:0 1px 1px 0}
+
+/* Cheat sheet */
+#math .grid{display:grid;gap:0 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+#math .sec{border-top:2px solid var(--ink);padding:14px 0 28px}
+#math .fr{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+#math .fr div{padding:8px 10px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+#math .fr span{display:block;font-size:14px;color:var(--soft)}
+#math .fr b{font:400 18px var(--mono)}
+#math .rl{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+#math .rl li{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+#math .rl li b{font-weight:600}
+#math .rl li code{display:block;font-size:14px;color:var(--soft)}
+#math .rl.m li{grid-template-columns:6em minmax(0,1fr)}
+#math .rl.m li b{font:400 15px var(--mono)}
+
+/* Misses */
+#math .mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+#math .mi .qq{font:400 20px var(--mono)}
+#math .mi .wk{grid-column:1/-1}
+#math .mi .meta{font-size:13px;color:var(--soft)}
+
+#math dialog{border:0;border-top:2px solid var(--red);padding:24px;max-width:440px;background:var(--bg);color:var(--ink)}
+#math dialog::backdrop{background:rgb(22 22 22 / .6)}
+@media(prefers-reduced-motion:reduce){#math .caret{animation:none}}
+@media(max-width:600px){#math table{font-size:14px}#math td:first-child{min-width:0}#math .stack thead{display:none}#math .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}#math .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}#math .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;font:400 13px var(--sans);color:var(--soft)}#math .stack td:first-child{padding-inline-start:0}#math .stack td:first-child::before{display:none}#math .stack td:empty{display:none}}

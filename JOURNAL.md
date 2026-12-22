@@ -13,14 +13,11 @@ Ideas we've parked, to pick from later, and a log of what's been added. Newest f
 
 ### Voice AI case coach
 
-- A separate, fresh app where you talk through a whole case out loud with an AI interviewer. Paused on 22 December 2026; nothing built yet.
-
-### Combining the apps
-
-- Merge Case math gym and Case business gym (and later the voice coach) into one app. They already share the look and the progress model, so this is mostly navigation and one combined progress record.
+- A fresh workspace where you talk through a whole case out loud with an AI interviewer. Paused on 22 December 2026; nothing built yet. It would join Case gym as a new panel on the picker.
 
 ## Added
 
+- **22 December 2026:** combined both apps into Case gym. A picker leads to each workspace, Case gym at the top left returns to it, and the app reopens the workspace you used last. Case gym lives at Case math gym's old link; the old Case business gym link now points to it, and its saved progress was copied across.
 - **22 December 2026, Case business gym:** cheat sheet downloads now open a preview with two styles, clean type or handwritten.
 - **22 December 2026, Case business gym:** flashcards (148 cards in 5 decks: business terms, revenue equations, cost structures, formulas, frameworks) and a one-page cheat sheet for each of the 10 situations, with PDFs.
 - **22 December 2026:** moved both apps into this repository.

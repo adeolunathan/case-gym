@@ -1,7 +1,7 @@
-/* Case business gym: app logic. Content lives in s1.js and s2.js, generated drills in gen.js, cheat sheets in sheets.js and flashcards in cards.js. */
-{
-const $ = s => document.querySelector(s);
-const main = $('#main');
+/* Case business gym workspace: app logic. It draws into <main id="mb"> inside <div id="biz">, and the shell (../shell.js) owns the header, the address and hot reload. Its addresses start with #biz-. Content lives in s1.js and s2.js, generated drills in gen.js, cheat sheets in sheets.js and flashcards in cards.js. */
+(() => {
+const ID = 'biz', root = document.getElementById(ID), $ = s => root.querySelector(s);
+const main = $('#mb');
 const H = self.GH, GEN = self.GEN || {};
 const {pk, shuffle} = H;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -9,7 +9,6 @@ const secs = ms => (ms / 1000).toFixed(1) + ' s';
 const ST = self.ST || [];
 const SK = (self.SKILLS || []).slice().sort((a, b) => a.st - b.st);
 const byId = Object.fromEntries(SK.map(s => [s.id, s]));
-const GYM = 'https://claude.ai/artifact/WRi1AAZSTpPecpXr9kLz5u';
 const LT = 'ABCDEFGH';
 
 /* ---------- Content: written questions, sort facts and generated drills ---------- */
@@ -74,8 +73,8 @@ const deckCount = list => { const n = [0, 0, 0]; list.forEach(c => n[cst(c.id)]+
 const meter = l => `<span class="meter${l === 4 ? ' l4' : ''}" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('')}</span>`;
 
 let ref = null, writing = false, again = false, qt = 0;
-const setSync = t => { const e = $('#sync'); if (e) e.textContent = t; };
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+const setSync = t => { const e = document.getElementById('sync'); if (e) e.textContent = t; };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} GYM.changed(); };
 function push() { if (!ref) return; if (writing) { again = true; return; } writing = true;
   Promise.resolve().then(() => ref.set(JSON.parse(JSON.stringify(P)))).then(() => setSync('Saved to your account'), () => setSync('Saved in this browser'))
     .finally(() => { writing = false; if (again) { again = false; push(); } }); }
@@ -85,7 +84,7 @@ async function sync() {
     if (!window.claude || !window.claude.use) return;
     const db = await window.claude.use('db'); if (!db) return;
     const user = await window.claude.use('user'); const id = user && await user.id(); if (!id) return;
-    const r = db.doc('data/users/' + id + '/progress');
+    const r = db.doc('data/users/' + id + '/biz');
     const snap = await Promise.race([r.get(), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 10000))]);
     ref = r;
     if (snap.exists) {
@@ -188,7 +187,7 @@ const SST = 'casebiz.sheetstyle';
 let sstyle = 'clean'; try { if (localStorage.getItem(SST) === 'hand') sstyle = 'hand'; } catch (e) {}
 const pdfFile = (id, st) => id + (st === 'hand' ? '-hand' : '') + '.pdf';
 const pdfName = (id, st) => (id === 'all' ? 'Case business gym cheat sheets' : byId[id].name + ' cheat sheet') + (st === 'hand' ? ' (handwritten)' : '') + '.pdf';
-const getPdf = f => pdfs[f] || (pdfs[f] = fetch('sheets/' + f).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).catch(e => { delete pdfs[f]; throw e; }));
+const getPdf = f => pdfs[f] || (pdfs[f] = fetch('biz/sheets/' + f).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).catch(e => { delete pdfs[f]; throw e; }));
 function prefetch(id, st) { if (!local) { getPdf(pdfFile(id, st)).catch(() => {}); dlNs(); } }
 /* Inside claude.ai the page can't start a download itself, so it hands the file to the downloads capability. */
 async function savePdf(id, st, btn) {
@@ -209,14 +208,14 @@ async function savePdf(id, st, btn) {
 /* The preview draws each sheet on an A4 page and scales the page down to fit the screen. */
 const PW = 793.7, PH = 1122.5;
 function fitPaper() { const box = $('.pvs'); if (!box) return; const k = Math.min(1, box.clientWidth / PW);
-  document.querySelectorAll('.pz').forEach(z => { z.style.width = PW * k + 'px'; z.style.height = PH * k + 'px'; z.firstElementChild.style.transform = k < 1 ? `scale(${k})` : ''; }); }
+  root.querySelectorAll('.pz').forEach(z => { z.style.width = PW * k + 'px'; z.style.height = PH * k + 'px'; z.firstElementChild.style.transform = k < 1 ? `scale(${k})` : ''; }); }
 addEventListener('resize', fitPaper);
 
 function pick(i) {
   if (!R || R.done || R.fb) return; const it = cur(); if (i >= it.o.length) return;
   if (!multi(it)) return submit([i]);
   const j = R.sel.indexOf(i); if (j > -1) R.sel.splice(j, 1); else R.sel.push(i);
-  document.querySelectorAll('#opts .opt').forEach((b, k) => b.setAttribute('aria-pressed', R.sel.includes(k)));
+  root.querySelectorAll('#opts .opt').forEach((b, k) => b.setAttribute('aria-pressed', R.sel.includes(k)));
 }
 function check() { if (R && !R.fb && multi(cur()) && R.sel.length) submit(R.sel); }
 function submit(sel) {
@@ -312,9 +311,9 @@ function drawHome() {
   const nextP = r ? (() => { const st = stat(r.id), sg = ST[r.st] || {};
     return `<div class="panel"><p class="kicker" style="margin:0 0 4px">Next up · Stage ${r.st + 1}${sg.name ? ': ' + esc(sg.name) : ''}</p><h2>${esc(r.name)}</h2><p class="muted">${esc(r.short)}</p>
       <p class="lv">${meter(st.lvl)} ${LV[st.lvl]}${st.len ? ` · ${Math.round(st.acc * 100)}% right` : ''}</p>
-      <div class="row"><button data-act="train" data-s="${r.id}">Drill it</button><a class="btn" href="#${r.id}">${P.read[r.id] ? 'Read the lesson again' : 'Read the lesson first'}</a></div></div>`; })() : '';
+      <div class="row"><button data-act="train" data-s="${r.id}">Drill it</button><a class="btn" href="#biz-${r.id}">${P.read[r.id] ? 'Read the lesson again' : 'Read the lesson first'}</a></div></div>`; })() : '';
   const row = s => { const st = stat(s.id);
-    return `<div class="sk${r && r.id === s.id ? ' cur' : ''}"><a class="nm" href="#${s.id}">${esc(s.name)}<small>${esc(s.short)}</small></a><span class="lv">${meter(st.lvl)} ${LV[st.lvl]}</span>
+    return `<div class="sk${r && r.id === s.id ? ' cur' : ''}"><a class="nm" href="#biz-${s.id}">${esc(s.name)}<small>${esc(s.short)}</small></a><span class="lv">${meter(st.lvl)} ${LV[st.lvl]}</span>
       <span class="ac">${st.len ? Math.round(st.acc * 100) + '%' : '–'}</span><button class="sm" data-act="train" data-s="${s.id}">Drill</button></div>`; };
   main.innerHTML = `<section class="hero"><div class="wrap two"><div><p class="kicker">Case business gym</p><h1>${esc(title)}</h1>
       <p class="lead">${SK.length} skills in ${ST.length} stages. Each has a lesson (the tree, the usual causes, the questions to ask, what good recommendations look like) and drills that explain every option, right or wrong.</p>
@@ -325,8 +324,8 @@ function drawHome() {
       <div class="sk hd"><span>Skill</span><span>Level</span><span>Right</span><span></span></div>${SK.filter(s => s.st === i).map(row).join('')}</div>`).join('')}
       <p class="small muted" style="margin-top:18px">Levels: <b>Learning</b> once you’ve read the lesson or started. <b>Accurate</b>: 90% right over your last 10+ answers. <b>Fast</b>: accurate, with a typical answer inside the goal time. <b>Automatic</b>: 95% right over 20+, in well under the goal time.</p></div></section>
     <section class="band"><div class="wrap duo">
-      <div class="panel"><p class="kicker" style="margin:0 0 4px">Flashcards</p><h2>${fk[2]} of ${fa.length} cards known</h2><p class="muted">Business terms, revenue equations for ${deckById.revenue ? deckById.revenue.list.length : 0} types of business, cost structures, formulas and frameworks.</p><div class="row"><a class="btn" href="#cards">Study the cards</a></div></div>
-      <div class="panel"><p class="kicker" style="margin:0 0 4px">Cheat sheets</p><h2>One page for each of the ${SHEET_IDS.length} situations</h2><p class="muted">The tree, the questions to ask, typical recommendations, key numbers and traps. Read them here, or save them as PDFs to print.</p><div class="row"><a class="btn" href="#sheets">Open the cheat sheets</a></div></div></div></section>
+      <div class="panel"><p class="kicker" style="margin:0 0 4px">Flashcards</p><h2>${fk[2]} of ${fa.length} cards known</h2><p class="muted">Business terms, revenue equations for ${deckById.revenue ? deckById.revenue.list.length : 0} types of business, cost structures, formulas and frameworks.</p><div class="row"><a class="btn" href="#biz-cards">Study the cards</a></div></div>
+      <div class="panel"><p class="kicker" style="margin:0 0 4px">Cheat sheets</p><h2>One page for each of the ${SHEET_IDS.length} situations</h2><p class="muted">The tree, the questions to ask, typical recommendations, key numbers and traps. Read them here, or save them as PDFs to print.</p><div class="row"><a class="btn" href="#biz-sheets">Open the cheat sheets</a></div></div></div></section>
     <section class="band"><div class="wrap spread"><p class="small muted">Progress ${ref ? 'is saved to your account' : 'is saved in this browser'}. Version 2.</p><button class="danger sm" data-act="reset">Reset all progress</button></div></section>`;
 }
 
@@ -345,16 +344,16 @@ function drawSkill(id) {
   if ((s.ex || []).length) secs2.push({id: 'ex', h: s.ex.length > 1 ? 'Worked examples' : 'A worked example', nav: 'Worked example',
     html: s.ex.map(e => `<div class="wx"><p class="wp">${esc(e.p)}</p>${e.t ? tableHTML(e.t) : ''}<ol class="ways">${e.s.map(x => `<li><div><span style="color:var(--ink)">${esc(x)}</span></div></li>`).join('')}</ol><p class="wa"><b>Answer:</b> ${esc(e.a)}</p></div>`).join('')});
   if ((s.gym || []).length) secs2.push({id: 'math', h: 'The math it uses', nav: 'The math it uses',
-    html: `<p>Practise these in Case math gym until they take two or three seconds:</p><ul class="gym">${s.gym.map(g => `<li>${esc(g)}</li>`).join('')}</ul><p><a href="${GYM}" target="_blank" rel="noopener">Open Case math gym</a></p>`});
+    html: `<p>Practise these in Case math gym until they take two or three seconds:</p><ul class="gym">${s.gym.map(g => `<li>${esc(g)}</li>`).join('')}</ul><p><a href="#math-home">Open Case math gym</a></p>`});
   const kc = kinds(s), kl = Object.entries(kc).map(([k, n]) => `${k} (${n})`).concat((s.g || []).length ? ['questions with new numbers every time'] : []);
-  secs2.push({id: 'drill', h: 'Drill it until it is automatic', nav: 'Drill it', html: `<p>Rounds of 10 mix these question types: ${esc(kl.join(', '))}. Every option comes with its reason, and the answer stays on screen until you press Next.</p><div class="row"><button data-act="train" data-s="${id}">Drill this skill</button>${nx ? `<a class="btn" href="#${nx.id}">Next lesson: ${esc(nx.name)}</a>` : ''}</div>`});
-  main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker"><a href="#home">The path</a> · Stage ${s.st + 1}${sg.name ? ': ' + esc(sg.name) : ''} · skill ${idx + 1} of ${SK.length}</p>
+  secs2.push({id: 'drill', h: 'Drill it until it is automatic', nav: 'Drill it', html: `<p>Rounds of 10 mix these question types: ${esc(kl.join(', '))}. Every option comes with its reason, and the answer stays on screen until you press Next.</p><div class="row"><button data-act="train" data-s="${id}">Drill this skill</button>${nx ? `<a class="btn" href="#biz-${nx.id}">Next lesson: ${esc(nx.name)}</a>` : ''}</div>`});
+  main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker"><a href="#biz-home">The path</a> · Stage ${s.st + 1}${sg.name ? ': ' + esc(sg.name) : ''} · skill ${idx + 1} of ${SK.length}</p>
       <h1>${esc(s.name)}</h1><p class="lead">${esc(s.one)}</p>
       <div class="row" style="margin-top:14px"><span class="lv">${meter(st.lvl)} ${LV[st.lvl]}${st.len ? ` · ${Math.round(st.acc * 100)}% right over your last ${st.len}` : ''}</span></div>
-      <div class="row" style="margin-top:14px"><button data-act="train" data-s="${id}">Drill this skill</button>${SHEETS[id] ? `<a class="btn" href="#sheet-${id}">Cheat sheet</a>` : ''}${CARD_LINK[id] && deckById[CARD_LINK[id]] ? `<a class="btn" href="#cards-${CARD_LINK[id]}">Flashcards: ${esc(deckById[CARD_LINK[id]].name.toLowerCase())}</a>` : ''}</div>
-      <nav class="tocs scroll" aria-label="Sections">${secs2.map(x => `<a href="#${id}" data-go="${x.id}">${esc(x.nav)}</a>`).join('')}</nav></div></section>
+      <div class="row" style="margin-top:14px"><button data-act="train" data-s="${id}">Drill this skill</button>${SHEETS[id] ? `<a class="btn" href="#biz-sheet-${id}">Cheat sheet</a>` : ''}${CARD_LINK[id] && deckById[CARD_LINK[id]] ? `<a class="btn" href="#biz-cards-${CARD_LINK[id]}">Flashcards: ${esc(deckById[CARD_LINK[id]].name.toLowerCase())}</a>` : ''}</div>
+      <nav class="tocs scroll" aria-label="Sections">${secs2.map(x => `<a href="#biz-${id}" data-go="${x.id}">${esc(x.nav)}</a>`).join('')}</nav></div></section>
     <section class="band"><div class="wrap lgrid"><div>${secs2.map(x => `<section class="ls" id="${x.id}"><h2>${esc(x.h)}</h2>${x.html}</section>`).join('')}</div>
-      <nav class="toc" aria-label="On this page"><p class="small muted" style="margin:0 0 4px">On this page</p>${secs2.map(x => `<a href="#${id}" data-go="${x.id}">${esc(x.nav)}</a>`).join('')}<button data-act="train" data-s="${id}">Drill this skill</button></nav></div></section>`;
+      <nav class="toc" aria-label="On this page"><p class="small muted" style="margin:0 0 4px">On this page</p>${secs2.map(x => `<a href="#biz-${id}" data-go="${x.id}">${esc(x.nav)}</a>`).join('')}<button data-act="train" data-s="${id}">Drill this skill</button></nav></div></section>`;
 }
 
 function drawSprint() {
@@ -382,7 +381,7 @@ function drawResults() {
   main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker">${R.mode === 'sprint' ? 'Sprint · ' + esc(scopeName(R.scope)) : R.mode === 'review' ? 'Misses review' : esc(byId[R.sid].name)}</p><h1>${esc(head)}</h1>
     ${up ? `<p class="lead">Level up: <b>${LV[st.lvl]}</b>.</p>` : st ? `<p class="lead">${LV[st.lvl]} · ${Math.round(st.acc * 100)}% right over your last ${st.len}.</p>` : ''}
     ${R.cleared ? `<p class="lead">Cleared ${R.cleared} from your misses.</p>` : ''}
-    <div class="row" style="margin-top:16px">${R.mode === 'train' ? `<button data-act="train" data-s="${R.sid}">Go again</button><a class="btn" href="#${R.sid}">Read the lesson</a>` : R.mode === 'sprint' ? '<button data-act="sprint">Sprint again</button>' : P.miss.length ? '<button data-act="review">Review the next batch</button>' : ''}
+    <div class="row" style="margin-top:16px">${R.mode === 'train' ? `<button data-act="train" data-s="${R.sid}">Go again</button><a class="btn" href="#biz-${R.sid}">Read the lesson</a>` : R.mode === 'sprint' ? '<button data-act="sprint">Sprint again</button>' : P.miss.length ? '<button data-act="review">Review the next batch</button>' : ''}
       ${r && r.id !== R.sid ? `<button class="ghost" data-act="train" data-s="${r.id}">Next: ${esc(r.name)}</button>` : ''}<button class="ghost" data-act="home">Back to the path</button></div></div></section>
     <section class="band"><div class="wrap col1"><h2>Question by question</h2><div class="rt-list">${rows.map(({it, r: x, i}) => { const want = multi(it) ? it.a : [it.a];
       return `<div class="rr"><span class="n">${i + 1}</span><div><div class="k">${esc(it.k)}${byId[it.s] && it.s !== R.sid ? ' · ' + esc(byId[it.s].name) : ''}</div>${esc(it.fact ? it.fact + ': ' + it.q : it.q)}</div>
@@ -402,13 +401,13 @@ function drawCards() {
     ${countStats(t)}
     <div class="row" style="margin-top:18px"><button data-act="cards" data-d="all">Study a mix of all decks</button></div></div></section>
     <section class="band"><div class="wrap"><div class="dk hd"><span>Deck</span><span>Known</span><span></span></div>${DECKS.map(d => { const n = deckCount(d.list);
-      return `<div class="dk"><a class="nm" href="#cards-${d.id}">${esc(d.name)}<small>${esc(d.short)} · ${d.list.length} cards</small></a>
+      return `<div class="dk"><a class="nm" href="#biz-cards-${d.id}">${esc(d.name)}<small>${esc(d.short)} · ${d.list.length} cards</small></a>
         <span class="pb"><span class="pbar"><i style="width:${Math.round(n[2] / d.list.length * 100)}%"></i></span>${n[2]} of ${d.list.length}</span>
         <button class="sm" data-act="cards" data-d="${d.id}">Study</button></div>`; }).join('')}</div></section>`;
 }
 function drawDeck(id) {
   const d = deckById[id], n = deckCount(d.list);
-  main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker"><a href="#cards">Flashcards</a> · ${d.list.length} cards</p><h1>${esc(d.name)}</h1>
+  main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker"><a href="#biz-cards">Flashcards</a> · ${d.list.length} cards</p><h1>${esc(d.name)}</h1>
     <p class="lead">${esc(d.short)}. The question on every card: “${esc(d.prompt)}”</p>
     ${countStats(n)}
     <div class="row" style="margin-top:18px"><button data-act="cards" data-d="${id}">Study ${Math.min(15, d.list.length)} cards</button></div></div></section>
@@ -435,7 +434,7 @@ function drawStudyEnd() {
   main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker">Flashcards · ${esc(dk ? dk.name : 'All decks')}</p>
     <h1>You knew ${ok} of ${first.length} cards on the first look</h1>
     <p class="lead">${t[2]} of ${list.length} cards in ${dk ? 'this deck' : 'all the decks'} are now known. The cards you marked Not yet come first next time.</p>
-    <div class="row" style="margin-top:16px"><button data-act="cards" data-d="${FC.deck}">Study 15 more</button><a class="btn" href="#${dk ? 'cards-' + dk.id : 'cards'}">${dk ? 'See the whole deck' : 'All decks'}</a></div></div></section>
+    <div class="row" style="margin-top:16px"><button data-act="cards" data-d="${FC.deck}">Study 15 more</button><a class="btn" href="#biz-${dk ? 'cards-' + dk.id : 'cards'}">${dk ? 'See the whole deck' : 'All decks'}</a></div></div></section>
     ${miss.length ? `<section class="band"><div class="wrap"><h2>Look at these again</h2><ul class="cl">${miss.map(cardRow).join('')}</ul></div></section>` : ''}`;
 }
 
@@ -468,22 +467,22 @@ const sheetHTML = (id, hand) => { const s = byId[id], h = SHEETS[id], tr = (s.L 
 function drawSheets() {
   main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker">Cheat sheets</p><h1>One page per situation: the tree, the questions to ask and the usual recommendations</h1>
     <p class="lead">Read a sheet before you drill its situation, and print the set for the week of your interview. Each fits on one A4 or US Letter page.</p>
-    <div class="row" style="margin-top:16px"><a class="btn pri" href="#print-all">Download all ${SHEET_IDS.length} as one PDF</a></div>
+    <div class="row" style="margin-top:16px"><a class="btn pri" href="#biz-print-all">Download all ${SHEET_IDS.length} as one PDF</a></div>
     <p class="small muted">Before you download, you can pick clean type or a handwritten style.</p></div></section>
-    <section class="band"><div class="wrap">${SHEET_IDS.map(id => `<div class="shr"><a class="nm" href="#sheet-${id}">${esc(byId[id].name)}<small>${esc(SHEETS[id].q)}</small></a><a class="btn" href="#sheet-${id}">Open</a><a class="btn" href="#print-${id}">PDF</a></div>`).join('')}</div></section>`;
+    <section class="band"><div class="wrap">${SHEET_IDS.map(id => `<div class="shr"><a class="nm" href="#biz-sheet-${id}">${esc(byId[id].name)}<small>${esc(SHEETS[id].q)}</small></a><a class="btn" href="#biz-sheet-${id}">Open</a><a class="btn" href="#biz-print-${id}">PDF</a></div>`).join('')}</div></section>`;
 }
 function drawSheet(id) {
   const i = SHEET_IDS.indexOf(id), pv = SHEET_IDS[i - 1], nx = SHEET_IDS[i + 1];
-  main.innerHTML = `<section class="sh-bar noprint"><div class="wrap"><p class="kicker"><a href="#sheets">Cheat sheets</a> · ${i + 1} of ${SHEET_IDS.length}</p>
-      <div class="row"><a class="btn pri" href="#print-${id}">Download PDF</a><a class="btn" href="#${id}">Read the lesson</a><button class="ghost" data-act="train" data-s="${id}">Drill it</button></div></div></section>
+  main.innerHTML = `<section class="sh-bar noprint"><div class="wrap"><p class="kicker"><a href="#biz-sheets">Cheat sheets</a> · ${i + 1} of ${SHEET_IDS.length}</p>
+      <div class="row"><a class="btn pri" href="#biz-print-${id}">Download PDF</a><a class="btn" href="#biz-${id}">Read the lesson</a><button class="ghost" data-act="train" data-s="${id}">Drill it</button></div></div></section>
     <section class="sh-page"><div class="wrap">${sheetHTML(id)}</div></section>
-    <section class="band noprint"><div class="wrap spread">${pv ? `<a href="#sheet-${pv}">Previous: ${esc(byId[pv].name)}</a>` : '<span></span>'}${nx ? `<a href="#sheet-${nx}">Next: ${esc(byId[nx].name)}</a>` : ''}</div></section>`;
+    <section class="band noprint"><div class="wrap spread">${pv ? `<a href="#biz-sheet-${pv}">Previous: ${esc(byId[pv].name)}</a>` : '<span></span>'}${nx ? `<a href="#biz-sheet-${nx}">Next: ${esc(byId[nx].name)}</a>` : ''}</div></section>`;
 }
 /* The download preview: pick a style and see the printed page exactly as the PDF has it. sheets/*.pdf are made from this view. */
 function drawPrint(id) {
   const all = id === 'all', ids = all ? SHEET_IDS : [id], hand = sstyle === 'hand';
-  const dl = local ? `<a class="btn pri" id="dlb" href="sheets/${pdfFile(id, sstyle)}" download>Download PDF</a>` : `<button class="sm" data-act="pdf" data-id="${id}" id="dlb">Download PDF</button>`;
-  main.innerHTML = `<section class="pv-bar noprint"><div class="wrap"><p class="kicker"><a href="#${all ? 'sheets' : 'sheet-' + id}">${all ? 'Cheat sheets' : esc(byId[id].name)}</a> · ${all ? `all ${ids.length} as one PDF` : 'download'}</p>
+  const dl = local ? `<a class="btn pri" id="dlb" href="biz/sheets/${pdfFile(id, sstyle)}" download>Download PDF</a>` : `<button class="sm" data-act="pdf" data-id="${id}" id="dlb">Download PDF</button>`;
+  main.innerHTML = `<section class="pv-bar noprint"><div class="wrap"><p class="kicker"><a href="#biz-${all ? 'sheets' : 'sheet-' + id}">${all ? 'Cheat sheets' : esc(byId[id].name)}</a> · ${all ? `all ${ids.length} as one PDF` : 'download'}</p>
       <h1 class="pv-h">Pick a style, then download</h1>
       <div class="row"><div class="seg" role="group" aria-label="Style">${[['clean', 'Clean type'], ['hand', 'Handwritten']].map(([v, n]) => `<button class="pick" data-act="style" data-v="${v}" aria-pressed="${sstyle === v}">${n}</button>`).join('')}</div>${dl}${local ? '<button class="ghost sm" data-act="print">Print</button>' : ''}</div>
       <p class="small muted" id="dlmsg" aria-live="polite">${all ? `${ids.length} pages, one per situation.` : 'One page.'} It prints on A4 or US Letter, and looks exactly like this preview.</p></div></section>
@@ -491,7 +490,7 @@ function drawPrint(id) {
   fitPaper(); prefetch(id, sstyle);
 }
 
-const route = () => { const h = location.hash.slice(1), t = h.slice(6);
+const route = () => { const h = GYM.sub(ID), t = h.slice(6);
   if (byId[h]) return {v: 'skill', id: h};
   if (h.startsWith('cards-') && deckById[t]) return {v: 'deck', id: t};
   if (h.startsWith('sheet-') && SHEETS[t] && byId[t]) return {v: 'sheet', id: t};
@@ -500,8 +499,10 @@ const route = () => { const h = location.hash.slice(1), t = h.slice(6);
 function render() {
   cancelAnimationFrame(raf);
   const rt = route(), nv = {skill: 'home', deck: 'cards', sheet: 'sheets', print: 'sheets'}[rt.v] || rt.v;
-  document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#' + nv && !(R && !R.done) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const mc = $('#mc'); if (mc) mc.textContent = P.miss.length || '';
+  if (GYM.on(ID)) {
+    document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#biz-' + nv && !(R && !R.done) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    const mc = document.getElementById('mc'); if (mc) mc.textContent = P.miss.length || '';
+  }
   if (R) return R.done ? drawResults() : (R.fb ? resume() : drawPlay());
   if (FC) return FC.done ? drawStudyEnd() : drawStudy();
   if (rt.v === 'skill') return drawSkill(rt.id);
@@ -513,11 +514,11 @@ function render() {
 
 /* ---------- Events ---------- */
 main.addEventListener('click', e => {
-  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); const t = document.getElementById(g.dataset.go); if (t) t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); return; }
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); const t = root.querySelector('#' + CSS.escape(g.dataset.go)); if (t) t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); return; }
   /* A link to the page already showing would not fire hashchange, so leave any round or study session and redraw here. */
   const l = e.target.closest('a[href^="#"]');
   if (l) { if (R || FC) { cancelAnimationFrame(raf); R = null; FC = null; }
-    if (l.getAttribute('href') === '#' + location.hash.slice(1) || (l.getAttribute('href') === '#home' && !location.hash)) { e.preventDefault(); render(); scrollTo(0, 0); } return; }
+    if (l.getAttribute('href') === location.hash || (l.getAttribute('href') === '#biz-home' && !GYM.sub(ID))) { e.preventDefault(); render(); scrollTo(0, 0); } return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
   if (a === 'pick') pick(+b.dataset.i);
@@ -532,20 +533,19 @@ main.addEventListener('click', e => {
   else if (a === 'style') { sstyle = b.dataset.v === 'hand' ? 'hand' : 'clean'; try { localStorage.setItem(SST, sstyle); } catch (e) {} render(); }
   else if (a === 'print') print();
   else if (a === 'quit') quit();
-  else if (a === 'home') { R = null; FC = null; if (route().v !== 'home') location.hash = 'home'; else render(); scrollTo(0, 0); }
+  else if (a === 'home') { R = null; FC = null; if (route().v !== 'home') location.hash = 'biz-home'; else render(); scrollTo(0, 0); }
   else if (a === 'sprint') { if (R && R.mode === 'sprint') scope = R.scope; startSprint(); }
   else if (a === 'scope') { scope = b.dataset.k; render(); }
   else if (a === 'review') startReview();
   else if (a === 'drop') { P.miss.splice(+b.dataset.i, 1); save(); render(); }
-  else if (a === 'reset') $('#dlg').showModal();
+  else if (a === 'reset') $('#bdlg').showModal();
 });
-$('#dno').addEventListener('click', () => $('#dlg').close());
-$('#dyes').addEventListener('click', () => { P = fresh(); save(); $('#dlg').close(); R = null; FC = null; render(); });
-$('#nav').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; R = null; FC = null; if (a.getAttribute('href') === '#' + route().v) { e.preventDefault(); render(); scrollTo(0, 0); } });
-document.querySelector('.brand').addEventListener('click', e => { R = null; FC = null; if (route().v === 'home') { e.preventDefault(); render(); } });
-addEventListener('hashchange', () => { R = null; FC = null; render(); scrollTo(0, 0); });
+$('#bdno').addEventListener('click', () => $('#bdlg').close());
+$('#bdyes').addEventListener('click', () => { P = fresh(); save(); $('#bdlg').close(); R = null; FC = null; render(); });
+document.getElementById('nav').addEventListener('click', e => { if (!GYM.on(ID)) return; const a = e.target.closest('a'); if (!a) return; R = null; FC = null; if (a.getAttribute('href') === '#biz-' + route().v) { e.preventDefault(); render(); scrollTo(0, 0); } });
+addEventListener('hashchange', () => { if (!GYM.on(ID)) return; R = null; FC = null; render(); scrollTo(0, 0); });
 document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || $('#dlg').open) return;
+  if (!GYM.on(ID) || e.metaKey || e.ctrlKey || e.altKey || $('#bdlg').open) return;
   const K = e.key;
   if (R && !R.done) {
     if (/^[1-8]$/.test(K)) { e.preventDefault(); pick(+K - 1); }
@@ -566,16 +566,26 @@ document.addEventListener('keydown', e => {
   if (R && R.done) { e.preventDefault(); if (R.mode === 'train') startTrain(R.sid); else if (R.mode === 'sprint') startSprint(); else if (P.miss.length) startReview(); }
 });
 
-/* ---------- Boot ---------- */
-const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({P, R: R && !R.done ? R : null, FC: FC && !FC.done ? FC : null, scope}));
+/* ---------- Boot: the shell calls start, with this workspace's part of a hot-reload snapshot ---------- */
 function start(d) {
   d = d || {};
   if (d.P && d.P.v === 1 && (d.P.updated || 0) >= (P.updated || 0)) P = Object.assign(fresh(), d.P);
   if (d.scope) scope = d.scope;
-  if (d.FC && d.FC.list) { FC = d.FC; FC.up = false; if (FC.i >= FC.list.length || FC.list.some(e => !CARD[e.id])) FC = null; }
-  if (d.R && d.R.list && d.R.list.length) { R = d.R; resume(); } else render();
+  if (d.FC && d.FC.list && GYM.on(ID)) { FC = d.FC; FC.up = false; if (FC.i >= FC.list.length || FC.list.some(e => !CARD[e.id])) FC = null; }
+  if (d.R && d.R.list && d.R.list.length && GYM.on(ID)) { R = d.R; resume(); } else render();
   sync();
 }
-if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
-}
+GYM.add({
+  id: ID, name: 'Case business gym', short: 'Business',
+  what: 'How businesses make money and the ten classic case situations, with lessons, drills, flashcards and one-page cheat sheets.',
+  tabs: [['home', 'Learn'], ['cards', 'Cards'], ['sheets', 'Sheets'], ['sprint', 'Sprint'], ['misses', 'Misses <span id="mc"></span>']],
+  start,
+  snap: () => ({P, R: R && !R.done ? R : null, FC: FC && !FC.done ? FC : null, scope}),
+  leave() { cancelAnimationFrame(raf); R = null; FC = null; },
+  summary() {
+    const st = SK.map(s => stat(s.id)), started = st.filter(x => x.len).length, all = DECKS.flatMap(d => d.list), known = deckCount(all)[2], k = streak(), r = rec();
+    return {figs: [[started + ' of ' + SK.length, 'Skills started'], [known + ' of ' + all.length, 'Flashcards known'], [P.miss.length, 'Misses to clear', P.miss.length > 0], [k + (k === 1 ? ' day' : ' days'), 'Streak']],
+      next: r ? r.name + ' (' + LV[stat(r.id).lvl] + ')' : ''};
+  }
+});
+})();

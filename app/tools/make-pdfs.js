@@ -1,24 +1,24 @@
-/* Makes the cheat sheet PDFs in ../sheets from the app's download preview, so each PDF matches what the preview shows.
+/* Makes the cheat sheet PDFs in ../biz/sheets from Case business gym's download preview, so each PDF matches what the preview shows.
    Two styles: clean type (decline.pdf) and handwritten (decline-hand.pdf), plus all.pdf and all-hand.pdf with every sheet.
-   Run from the case-biz folder: node tools/make-pdfs.js
+   Run from the app folder: node tools/make-pdfs.js
    Needs Playwright with Chromium. It loads IBM Plex and Patrick Hand from Google Fonts; without a network the PDFs use fallback fonts. */
 const path = require('path'), fs = require('fs');
 const {chromium} = require('playwright');
 const MAX = 256 * 96 / 25.4; // the 256 mm of height that A4 and US Letter both have room for, in CSS pixels
 
 (async () => {
-  const dir = path.join(__dirname, '..'), out = path.join(dir, 'sheets');
+  const dir = path.join(__dirname, '..'), out = path.join(dir, 'biz', 'sheets');
   fs.mkdirSync(out, {recursive: true});
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message));
-  await page.goto('file://' + path.join(dir, 'index.html') + '#sheets'); await page.waitForSelector('.shr');
-  const ids = await page.evaluate(() => [...document.querySelectorAll('.shr a.nm')].map(a => a.getAttribute('href').slice(7)));
+  await page.goto('file://' + path.join(dir, 'index.html') + '#biz-sheets'); await page.waitForSelector('.shr');
+  const ids = await page.evaluate(() => [...document.querySelectorAll('.shr a.nm')].map(a => a.getAttribute('href').replace('#biz-sheet-', '')));
   await page.emulateMedia({media: 'print', colorScheme: 'light'});
   let bad = 0;
   for (const style of ['clean', 'hand']) {
     for (const id of [...ids, 'all']) {
-      await page.evaluate(h => { location.hash = h; }, 'print-' + id);
+      await page.evaluate(h => { location.hash = h; }, 'biz-print-' + id);
       await page.waitForSelector('.paper');
       await page.locator(`button[data-act=style][data-v=${style}]`).dispatchEvent('click');
       await page.waitForSelector(style === 'hand' ? '.paper.hand' : '.paper:not(.hand)');
