@@ -273,34 +273,88 @@ dialog::backdrop{background:rgb(22 22 22 / .6)}
 .sh-f{margin-top:16px;padding-top:8px;border-top:1px solid var(--rule);font-size:12px;color:var(--faint)}
 @media(max-width:700px){.sh-two{grid-template-columns:minmax(0,1fr)}.sheet{border:0;padding:0}.sheet h1{font-size:28px}.sh-q{font-size:16px}}
 
-/* Printing a sheet: one A4 or US Letter page (the content stays inside the area both sizes share) */
-@page{size:A4;margin:11mm 12mm}
+/* The printed page: shown in the download preview, and printed as is into the PDFs.
+   Content stays inside 186 × 256 mm, the area A4 and US Letter share. */
+a.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+a.btn.pri:hover{background:var(--acc2);border-color:var(--acc2)}
+.pv-bar{padding:24px 0 8px}
+.pv-h{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+.seg{display:flex;padding:0 1px 0 0}
+.pv{padding:18px 0 48px;background:var(--layer);border-top:1px solid var(--rule)}
+.pvs{display:flex;flex-direction:column;align-items:center;gap:24px}
+.pz{flex:none;overflow:hidden}
+.paper{color-scheme:light;width:210mm;height:297mm;padding:11mm 12mm;background:#fff;color:#161616;transform-origin:0 0;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.18),0 10px 28px rgb(0 0 0/.14);font-size:10pt;line-height:1.4}
+.paper .sheet{border:0;padding:0;max-width:none;margin:0}
+.paper .sheet h1{font-size:22pt;margin:0 0 6pt}
+.paper .sh-k{font-size:8pt}
+.paper .sh-q{font-size:11.5pt;padding:5pt 10pt}
+.paper .sh-q b{font-size:7.5pt}
+.paper .sh-s{margin-top:9pt}
+.paper .sheet h2{font-size:10pt;padding-top:4pt;margin-bottom:2pt}
+.paper .sh-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.paper .sh-tree .tr .cols{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6pt 8pt;margin-top:5pt}
+.paper .tr .rt{font-size:10.5pt;padding:4pt 8pt}
+.paper .tr .col>b{font-size:9.5pt;padding:3pt 6pt}
+.paper .tr li{font-size:9.5pt;padding:1.5pt 0 1.5pt 11pt}
+.paper .tr li::after{top:8pt;width:7pt}
+.paper .tr li:last-child::before{height:8pt}
+.paper .sh-ol li,.paper .sh-tp li,.paper .sh-n li{font-size:9.5pt;padding:2pt 0}
+.paper .sh-ol li::before{font-size:9pt}
+.paper .sht{font-size:9.5pt}
+.paper .sht td,.paper .sht th{padding:2pt 8pt 2pt 0}
+.paper .sht th{font-size:9pt}
+.paper .sh-f{font-size:8pt;margin-top:8pt;padding-top:4pt}
+
+/* Handwritten: one neat hand, three pens, dashed dividers, nothing perfectly straight */
+.paper.hand{--hk:#1b1b26;--hb:#1d4cc0;--hr:#cf2a2a;font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;color:var(--hk);font-size:12pt;line-height:1.16}
+.hand .hh{display:grid;grid-template-columns:minmax(0,1fr) 15em;gap:2pt 14pt;align-items:end;padding-bottom:7pt}
+.hand .sheet h1{grid-column:1/-1;font-size:30pt;font-weight:400;line-height:1;margin:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;transform:rotate(-.6deg);transform-origin:left}
+.hand .sh-q{background:none;border:2px solid var(--hb);font-size:15pt;line-height:1.15;padding:4pt 9pt;margin:6pt 0 0;transform:rotate(-.4deg)}
+.hand .sh-q b{display:inline;font-size:inherit;font-weight:400;color:var(--hb);margin:0}
+.hand .aside{color:var(--hr);font-size:12pt;line-height:1.15;margin:0;transform:rotate(-2.5deg)}
+.hand .sh-s{margin:0;padding:5pt 0 6pt;border-top:2px dashed var(--hk)}
+.hand .sheet h2{display:inline-block;border:0;padding:0;margin:0 0 3pt;font-size:14.5pt;font-weight:400;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.hand .sh-two{gap:0}
+.hand .sh-two>.sh-s:first-child{padding-right:10pt}
+.hand .sh-two>.sh-s+.sh-s{border-left:2px dashed var(--hk);padding-left:10pt}
+.hand .sh-tree{transform:rotate(.3deg)}
+.hand .tr .rt{display:inline-block;background:none;color:var(--hk);border:2px solid var(--hk);font-weight:400;font-size:14pt;padding:0 9pt}
+.hand .tr .cols{margin-top:5pt}
+.hand .tr .col>b{background:none;border:0;padding:0 0 1pt;color:var(--hb);font-weight:400;font-size:13pt;text-decoration:underline;text-underline-offset:3px}
+.hand .tr li{font-size:12pt;padding:.5pt 0 .5pt 12pt}
+.hand .tr li::before{border-left:1.5px solid var(--hk)}
+.hand .tr li::after{border-top:1.5px solid var(--hk);top:8pt;width:8pt}
+.hand .tr li:last-child::before{height:8pt}
+.hand .sh-ol li{border:0;padding:.5pt 0;font-size:12pt;grid-template-columns:1.3em minmax(0,1fr)}
+.hand .sh-ol li::before{content:counter(q) '.';font:inherit;color:var(--hk)}
+.hand .sh-ol li:nth-child(even),.hand .sh-rc li:nth-child(even),.hand .sh-tp li:nth-child(even){transform:rotate(-.35deg)}
+.hand .nt{color:var(--hr);font-size:12pt;margin-left:4pt}
+.hand .sh-rc{list-style:none;margin:0;padding:0}
+.hand .sh-rc li{padding:1.5pt 0 1.5pt 1em;text-indent:-1em}
+.hand .sh-rc li::before{content:'•';display:inline-block;width:1em;text-indent:0;color:var(--hb)}
+.hand .sh-rc .w{color:var(--hb)}
+.hand .ar{display:inline-block;position:relative;width:1.15em;height:.6em;margin:0 .3em;vertical-align:.08em}
+.hand .ar::before{content:'';position:absolute;left:0;right:.08em;top:50%;border-top:1.5px solid currentColor}
+.hand .ar::after{content:'';position:absolute;right:.06em;top:50%;width:.34em;height:.34em;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:translateY(-50%) rotate(45deg)}
+.hand .sh-n li{border:0;padding:1pt 0 2.5pt;font-size:12pt}
+.hand .sh-n b{display:inline;font-weight:400;text-decoration:underline;text-underline-offset:2px}
+.hand .bx{display:inline-block;max-width:100%;color:var(--hb);border:1.5px solid var(--hb);padding:0 4pt;margin-top:1pt;vertical-align:top}
+.hand .sh-tp li{border:0;padding:.5pt 0;font-size:12pt;color:var(--hr);grid-template-columns:1em minmax(0,1fr)}
+.hand .sh-tp li::before{content:'*';color:var(--hr);font-weight:400}
+.hand .sh-f{border-top:2px dashed var(--hk);color:var(--hr);font-size:11.5pt;margin-top:0;padding-top:4pt}
+
+@page{size:A4;margin:0}
 @media print{
   :root{color-scheme:light}
-  body{background:#fff;color:#161616;font-size:10pt}
+  body{background:#fff}
   claude-header,.bar,.noprint,dialog{display:none!important}
-  .wrap{padding:0;max-width:none}
+  .wrap{padding:0!important;max-width:none}
+  .pv{padding:0;background:#fff;border:0}
+  .pvs{display:block}
+  .pz{width:auto!important;height:auto!important;overflow:visible}
+  .paper{transform:none!important;box-shadow:none;break-after:page}
   .sh-page{padding:0}
-  .sheet{border:0;padding:0;max-width:none;break-after:page;max-height:256mm;overflow:hidden}
-  .sheet:last-child{break-after:auto}
-  .sheet+.sheet{margin-top:0}
-  .sheet h1{font-size:23pt;margin-bottom:7pt}
-  .sh-k{font-size:8pt}
-  .sh-q{font-size:12pt;padding:6pt 10pt}
-  .sh-q b{font-size:7.5pt}
-  .sh-s{margin-top:11pt}
-  .sheet h2{font-size:10.5pt;padding-top:4pt;margin-bottom:3pt}
-  .sh-tree .tr .cols{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6pt 8pt;margin-top:5pt}
-  .tr .rt{font-size:10.5pt;padding:4pt 8pt}
-  .tr .col>b{font-size:9.5pt;padding:3pt 6pt}
-  .tr li{font-size:9.5pt;padding:1.5pt 0 1.5pt 11pt}
-  .tr li::after{top:8pt;width:7pt}
-  .tr li:last-child::before{height:8pt}
-  .sh-ol li,.sh-tp li,.sh-n li{font-size:10pt;padding:2.5pt 0}
-  .sh-ol li::before{font-size:9pt}
-  .sht{font-size:10pt}
-  .sht td,.sht th{padding:2.5pt 8pt 2.5pt 0}
-  .sht th{font-size:9pt}
-  .sh-f{font-size:8pt;margin-top:10pt;padding-top:4pt}
+  .sh-page .sheet{border:0;max-width:none;padding:11mm 12mm}
+  .pz:last-child .paper{break-after:auto}
   a{color:inherit;text-decoration:none}
 }

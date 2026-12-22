@@ -72,7 +72,11 @@ Pass 2 (planned) adds industry primers and business judgment. Ideas parked for l
   - the numbers to have ready
   - traps
 
-  Read them in the app, or save them as PDFs. Each fits on one A4 or US Letter page, and `sheets/all.pdf` has all ten.
+  In the app a sheet reads in plain type. Download PDF opens a preview of the printed page, where you pick one of two styles:
+  - **Clean type:** the same layout as the app.
+  - **Handwritten:** written like a student's cheat sheet, in black, blue and red pen, with dashed dividers, boxed formulas and starred traps.
+
+  Each fits on one A4 or US Letter page. `sheets/` has each sheet in both styles (`decline.pdf`, `decline-hand.pdf`), and `all.pdf` and `all-hand.pdf` have all ten.
 
 ## Where progress lives
 
@@ -82,9 +86,9 @@ Progress is saved in browser storage. When the page runs as a claude.ai artifact
 
 - `index.html`, `styles.css`, `app.js`: the page, its look (print styles included) and its logic.
 - `s1.js`, `s2.js`: Stage 1 and Stage 2 skills. `gen.js`: generated questions.
-- `sheets.js`: cheat sheet content. `sheets/`: the PDFs made from it.
+- `sheets.js`: cheat sheet content. `sheets/`: the PDFs made from it, in both styles.
 - `cards.js`: the flashcard decks.
-- `tools/make-pdfs.js`: remakes the PDFs from the app.
+- `tools/make-pdfs.js`: remakes the PDFs from the app's download preview.
 
 ## Adding content
 
@@ -103,6 +107,6 @@ Before shipping new content, check it: every option needs a reason, ids must be 
 
 Flashcards live in `cards.js`. Each deck is `{id, name, short, prompt, cards}`, and each card is `[front, back, note?]`. A card's saved progress is keyed by its deck and its front, so renaming a front resets that card. Keep fronts unique within a deck.
 
-Cheat sheets live in `sheets.js`, one per Stage 2 skill: `{q, clarify, ask, rh?, recs: [[when, what]], nums: [[name, formula]], traps}`. The tree comes from the skill's lesson. After changing a sheet, run `node tools/make-pdfs.js` from this folder. It needs Playwright with Chromium, remakes every PDF, and reports any sheet that no longer fits on one page.
+Cheat sheets live in `sheets.js`, one per Stage 2 skill: `{q, clarify, ask, rh?, recs: [[when, what]], nums: [[name, formula]], traps}`. The tree comes from the skill's lesson. After changing a sheet, run `node tools/make-pdfs.js` from this folder. It needs Playwright with Chromium, remakes every PDF in both styles, and reports any sheet that no longer fits on one page. The handwritten style uses the Patrick Hand font from Google Fonts.
 
 All lesson and question text is original, written from standard case-interview knowledge.

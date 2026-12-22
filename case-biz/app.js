@@ -183,17 +183,21 @@ const local = !(window.claude && window.claude.use);
 let dlP = null;
 const dlNs = () => dlP || (dlP = Promise.resolve().then(() => window.claude.use('downloads')).catch(() => null));
 const pdfs = {};
-const pdfName = id => id === 'all' ? 'Case business gym cheat sheets.pdf' : byId[id].name + ' cheat sheet.pdf';
-const getPdf = id => pdfs[id] || (pdfs[id] = fetch('sheets/' + id + '.pdf').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).catch(e => { delete pdfs[id]; throw e; }));
-function prefetch(id) { if (!local) { getPdf(id).catch(() => {}); dlNs(); } }
+/* Two styles for the printed sheets: clean type, or handwritten like a student's cheat sheet. The choice is remembered on this device. */
+const SST = 'casebiz.sheetstyle';
+let sstyle = 'clean'; try { if (localStorage.getItem(SST) === 'hand') sstyle = 'hand'; } catch (e) {}
+const pdfFile = (id, st) => id + (st === 'hand' ? '-hand' : '') + '.pdf';
+const pdfName = (id, st) => (id === 'all' ? 'Case business gym cheat sheets' : byId[id].name + ' cheat sheet') + (st === 'hand' ? ' (handwritten)' : '') + '.pdf';
+const getPdf = f => pdfs[f] || (pdfs[f] = fetch('sheets/' + f).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).catch(e => { delete pdfs[f]; throw e; }));
+function prefetch(id, st) { if (!local) { getPdf(pdfFile(id, st)).catch(() => {}); dlNs(); } }
 /* Inside claude.ai the page can't start a download itself, so it hands the file to the downloads capability. */
-async function savePdf(id, btn) {
+async function savePdf(id, st, btn) {
   const msg = $('#dlmsg'), say = t => { if (msg) msg.textContent = t; }, old = btn.textContent;
   btn.disabled = true; btn.textContent = 'Preparing…'; say('');
   try {
-    const [dl, blob] = await Promise.all([dlNs(), getPdf(id)]);
+    const [dl, blob] = await Promise.all([dlNs(), getPdf(pdfFile(id, st))]);
     if (!dl) { btn.textContent = old; say('Downloads aren’t available in this view. Open the gym in a browser on claude.ai to save the PDF.'); return; }
-    await dl.save({filename: pdfName(id), data: blob});
+    await dl.save({filename: pdfName(id, st), data: blob});
     btn.textContent = 'Saved';
     setTimeout(() => { if (btn.isConnected && btn.textContent === 'Saved') btn.textContent = old; }, 2500);
   } catch (e) {
@@ -202,8 +206,11 @@ async function savePdf(id, btn) {
       : c === 'host_unavailable' ? 'This app can’t save files. Open the gym in a browser to save the PDF.' : 'Couldn’t download the PDF here. Try again, or open the gym in a browser.');
   } finally { btn.disabled = false; }
 }
-const pdfBtn = (id, label, sm) => local ? `<a class="btn" href="sheets/${id}.pdf" download>${label}</a>`
-  : `<button class="${sm ? 'ghost sm' : ''}" data-act="pdf" data-id="${id}">${label}</button>`;
+/* The preview draws each sheet on an A4 page and scales the page down to fit the screen. */
+const PW = 793.7, PH = 1122.5;
+function fitPaper() { const box = $('.pvs'); if (!box) return; const k = Math.min(1, box.clientWidth / PW);
+  document.querySelectorAll('.pz').forEach(z => { z.style.width = PW * k + 'px'; z.style.height = PH * k + 'px'; z.firstElementChild.style.transform = k < 1 ? `scale(${k})` : ''; }); }
+addEventListener('resize', fitPaper);
 
 function pick(i) {
   if (!R || R.done || R.fb) return; const it = cur(); if (i >= it.o.length) return;
@@ -433,7 +440,21 @@ function drawStudyEnd() {
 }
 
 /* ---------- Drawing: cheat sheets ---------- */
-const sheetHTML = id => { const s = byId[id], h = SHEETS[id], tr = (s.L || []).find(x => x.tree), rh = h.rh || ['When', 'Recommend'];
+/* The handwritten sheet: black, blue and red pens, dashed dividers, underlined headings, boxed formulas and starred notes. */
+const handSheet = (s, h, tr, rh) => { const t = x => esc(x).replace(/−/g, '-');
+  return `<article class="sheet">
+    <header class="hh"><h1>${t(s.name)}</h1><p class="sh-q"><b>Q:</b> ${t(h.q)}</p><p class="aside">*say it back and confirm the goal before you draw anything</p></header>
+    ${tr ? `<section class="sh-s"><h2>The issue tree:</h2><div class="sh-tree" style="--n:${parseTree(tr.tree).k.length}">${treeHTML(tr.tree)}</div></section>` : ''}
+    <div class="sh-two"><section class="sh-s"><h2>Clarify first:</h2><ol class="sh-ol">${h.clarify.map(x => `<li>${t(x)}</li>`).join('')}</ol></section>
+      <section class="sh-s"><h2>Then ask:</h2><ol class="sh-ol">${h.ask.map(x => `<li>${t(x)}</li>`).join('')}</ol></section></div>
+    <section class="sh-s"><h2>Typical recommendations:</h2> <span class="nt">(${t(rh[0].toLowerCase())}<i class="ar"></i>${t(rh[1].toLowerCase())})</span>
+      <ul class="sh-rc">${h.recs.map(([a, b]) => `<li><span class="w">${t(a)}</span><i class="ar"></i>${t(b)}</li>`).join('')}</ul></section>
+    <div class="sh-two"><section class="sh-s"><h2>Numbers to have ready:</h2><ul class="sh-n">${h.nums.map(([a, b]) => `<li><b>${t(a)}:</b> <span class="bx">${t(b)}</span></li>`).join('')}</ul></section>
+      <section class="sh-s"><h2>Traps:</h2><ul class="sh-tp">${h.traps.map(x => `<li>${t(x)}</li>`).join('')}</ul></section></div>
+    <footer class="sh-f">*full lesson, worked example and drills: Case business gym, Stage ${s.st + 1}, ${t(s.name)}</footer>
+  </article>`; };
+const sheetHTML = (id, hand) => { const s = byId[id], h = SHEETS[id], tr = (s.L || []).find(x => x.tree), rh = h.rh || ['When', 'Recommend'];
+  if (hand) return handSheet(s, h, tr, rh);
   return `<article class="sheet">
     <header><p class="sh-k">Case business gym · Cheat sheet</p><h1>${esc(s.name)}</h1><p class="sh-q"><b>The client’s question</b>${esc(h.q)}</p></header>
     ${tr ? `<section class="sh-s"><h2>The issue tree</h2><div class="sh-tree" style="--n:${parseTree(tr.tree).k.length}">${treeHTML(tr.tree)}</div></section>` : ''}
@@ -447,31 +468,38 @@ const sheetHTML = id => { const s = byId[id], h = SHEETS[id], tr = (s.L || []).f
 function drawSheets() {
   main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker">Cheat sheets</p><h1>One page per situation: the tree, the questions to ask and the usual recommendations</h1>
     <p class="lead">Read a sheet before you drill its situation, and print the set for the week of your interview. Each fits on one A4 or US Letter page.</p>
-    <div class="row" style="margin-top:16px">${pdfBtn('all', `Download all ${SHEET_IDS.length} as one PDF`)}</div><p class="small muted" id="dlmsg" aria-live="polite"></p></div></section>
-    <section class="band"><div class="wrap">${SHEET_IDS.map(id => `<div class="shr"><a class="nm" href="#sheet-${id}">${esc(byId[id].name)}<small>${esc(SHEETS[id].q)}</small></a><a class="btn" href="#sheet-${id}">Open</a>${pdfBtn(id, 'PDF', 1)}</div>`).join('')}</div></section>`;
-  prefetch('all');
+    <div class="row" style="margin-top:16px"><a class="btn pri" href="#print-all">Download all ${SHEET_IDS.length} as one PDF</a></div>
+    <p class="small muted">Before you download, you can pick clean type or a handwritten style.</p></div></section>
+    <section class="band"><div class="wrap">${SHEET_IDS.map(id => `<div class="shr"><a class="nm" href="#sheet-${id}">${esc(byId[id].name)}<small>${esc(SHEETS[id].q)}</small></a><a class="btn" href="#sheet-${id}">Open</a><a class="btn" href="#print-${id}">PDF</a></div>`).join('')}</div></section>`;
 }
 function drawSheet(id) {
   const i = SHEET_IDS.indexOf(id), pv = SHEET_IDS[i - 1], nx = SHEET_IDS[i + 1];
   main.innerHTML = `<section class="sh-bar noprint"><div class="wrap"><p class="kicker"><a href="#sheets">Cheat sheets</a> · ${i + 1} of ${SHEET_IDS.length}</p>
-      <div class="row">${pdfBtn(id, 'Download PDF')}<a class="btn" href="#${id}">Read the lesson</a><button class="ghost" data-act="train" data-s="${id}">Drill it</button>${local ? '<button class="ghost" data-act="print">Print</button>' : ''}</div>
-      <p class="small muted" id="dlmsg" aria-live="polite"></p></div></section>
+      <div class="row"><a class="btn pri" href="#print-${id}">Download PDF</a><a class="btn" href="#${id}">Read the lesson</a><button class="ghost" data-act="train" data-s="${id}">Drill it</button></div></div></section>
     <section class="sh-page"><div class="wrap">${sheetHTML(id)}</div></section>
     <section class="band noprint"><div class="wrap spread">${pv ? `<a href="#sheet-${pv}">Previous: ${esc(byId[pv].name)}</a>` : '<span></span>'}${nx ? `<a href="#sheet-${nx}">Next: ${esc(byId[nx].name)}</a>` : ''}</div></section>`;
-  prefetch(id);
 }
-/* Every sheet, one per printed page: what sheets/all.pdf is made from. */
-function drawSheetsAll() { main.innerHTML = `<section class="sh-page"><div class="wrap">${SHEET_IDS.map(sheetHTML).join('')}</div></section>`; }
+/* The download preview: pick a style and see the printed page exactly as the PDF has it. sheets/*.pdf are made from this view. */
+function drawPrint(id) {
+  const all = id === 'all', ids = all ? SHEET_IDS : [id], hand = sstyle === 'hand';
+  const dl = local ? `<a class="btn pri" id="dlb" href="sheets/${pdfFile(id, sstyle)}" download>Download PDF</a>` : `<button class="sm" data-act="pdf" data-id="${id}" id="dlb">Download PDF</button>`;
+  main.innerHTML = `<section class="pv-bar noprint"><div class="wrap"><p class="kicker"><a href="#${all ? 'sheets' : 'sheet-' + id}">${all ? 'Cheat sheets' : esc(byId[id].name)}</a> · ${all ? `all ${ids.length} as one PDF` : 'download'}</p>
+      <h1 class="pv-h">Pick a style, then download</h1>
+      <div class="row"><div class="seg" role="group" aria-label="Style">${[['clean', 'Clean type'], ['hand', 'Handwritten']].map(([v, n]) => `<button class="pick" data-act="style" data-v="${v}" aria-pressed="${sstyle === v}">${n}</button>`).join('')}</div>${dl}${local ? '<button class="ghost sm" data-act="print">Print</button>' : ''}</div>
+      <p class="small muted" id="dlmsg" aria-live="polite">${all ? `${ids.length} pages, one per situation.` : 'One page.'} It prints on A4 or US Letter, and looks exactly like this preview.</p></div></section>
+    <section class="pv"><div class="wrap"><div class="pvs">${ids.map(i => `<div class="pz"><div class="paper${hand ? ' hand' : ''}">${sheetHTML(i, hand)}</div></div>`).join('')}</div></div></section>`;
+  fitPaper(); prefetch(id, sstyle);
+}
 
 const route = () => { const h = location.hash.slice(1), t = h.slice(6);
   if (byId[h]) return {v: 'skill', id: h};
   if (h.startsWith('cards-') && deckById[t]) return {v: 'deck', id: t};
   if (h.startsWith('sheet-') && SHEETS[t] && byId[t]) return {v: 'sheet', id: t};
-  if (h === 'sheets-all') return {v: 'sheetsall'};
+  if (h.startsWith('print-') && (t === 'all' || (SHEETS[t] && byId[t]))) return {v: 'print', id: t};
   return {v: ['home', 'sprint', 'misses', 'cards', 'sheets'].includes(h) ? h : 'home'}; };
 function render() {
   cancelAnimationFrame(raf);
-  const rt = route(), nv = {skill: 'home', deck: 'cards', sheet: 'sheets', sheetsall: 'sheets'}[rt.v] || rt.v;
+  const rt = route(), nv = {skill: 'home', deck: 'cards', sheet: 'sheets', print: 'sheets'}[rt.v] || rt.v;
   document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#' + nv && !(R && !R.done) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const mc = $('#mc'); if (mc) mc.textContent = P.miss.length || '';
   if (R) return R.done ? drawResults() : (R.fb ? resume() : drawPlay());
@@ -479,7 +507,8 @@ function render() {
   if (rt.v === 'skill') return drawSkill(rt.id);
   if (rt.v === 'deck') return drawDeck(rt.id);
   if (rt.v === 'sheet') return drawSheet(rt.id);
-  ({home: drawHome, sprint: drawSprint, misses: drawMisses, cards: drawCards, sheets: drawSheets, sheetsall: drawSheetsAll})[rt.v]();
+  if (rt.v === 'print') return drawPrint(rt.id);
+  ({home: drawHome, sprint: drawSprint, misses: drawMisses, cards: drawCards, sheets: drawSheets})[rt.v]();
 }
 
 /* ---------- Events ---------- */
@@ -499,7 +528,8 @@ main.addEventListener('click', e => {
   else if (a === 'flip') flip();
   else if (a === 'grade') grade(b.dataset.ok === '1');
   else if (a === 'fquit') quitCards();
-  else if (a === 'pdf') savePdf(b.dataset.id, b);
+  else if (a === 'pdf') savePdf(b.dataset.id, sstyle, b);
+  else if (a === 'style') { sstyle = b.dataset.v === 'hand' ? 'hand' : 'clean'; try { localStorage.setItem(SST, sstyle); } catch (e) {} render(); }
   else if (a === 'print') print();
   else if (a === 'quit') quit();
   else if (a === 'home') { R = null; FC = null; if (route().v !== 'home') location.hash = 'home'; else render(); scrollTo(0, 0); }
