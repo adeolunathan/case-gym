@@ -27,7 +27,7 @@ The app also remembers the last workspace (`casegym.ws`) and the cheat sheet sty
 - `shell.css`, `shell.js`: the look shared by every workspace, the header, the picker, switching between workspaces, and hot reload.
 - `math/math.js`, `math/math.css`: Case math gym.
 - `biz/app.js`, `biz/biz.css`: Case business gym's logic and look (print styles included).
-- `biz/s1.js`, `biz/s2.js`: its Stage 1 and Stage 2 skills. `biz/gen.js`: its generated questions. `biz/cards.js`: flashcards. `biz/sheets.js`: cheat sheets. `biz/sheets/`: the PDFs.
+- `biz/s1.js`, `biz/s2.js`: its Stage 1 and Stage 2 skills. `biz/gen.js`: its generated questions, with their detailed steps. `biz/more.js`: the detailed steps for the written questions. `biz/cards.js`: flashcards. `biz/sheets.js`: cheat sheets. `biz/sheets/`: the PDFs.
 - `tools/make-pdfs.js`: remakes the cheat sheet PDFs from the download preview.
 
 ## Adding a workspace
@@ -41,6 +41,7 @@ The app also remembers the last workspace (`casegym.ws`) and the cheat sheet sty
    - `snap()`: the state to keep across a hot reload.
    - `leave()`: stop timers and end any drill when you switch away.
    - `summary()`: `{figs: [[value, label, warn?]], next}` for its picker panel.
+   - Anything else another workspace may need. Case math gym adds `skillHref(name)`, which Case business gym reaches through `GYM.get('math')`.
 4. Read the current address with `GYM.sub(id)`. Check `GYM.on(id)` before reacting to keys or address changes. Call `GYM.changed()` after saving, so the picker stays current.
 
 ## Case math gym
@@ -58,6 +59,8 @@ A mental math trainer: the calculations a case needs, done in two or three secon
 - **Misses**: questions you get wrong go to a review queue, with their steps. A question clears after two right answers, at any speed.
 - **Sprint**: 60 seconds of answering time on mixed questions, with a personal best for each stage. After each answer the solution stays up and the clock stops until you press Next; every question is listed again at the end.
 - **Cheat sheet**: fraction-to-percent table, zero rules, percent moves, multiplier shortcuts, rule of 72 and time anchors.
+
+`#math-skill-<id>` opens the Train page on that skill, then the address settles back to `#math-home`. Case business gym's lessons use it to link each skill under "The math it uses".
 
 Answers accept K, M and B for zeros (`1.2M`, `450K`), plus a minus sign and decimals. Estimation skills accept anything within the stated tolerance. When a question asks for the answer in K, M or B ("280,000 in M"), the number is read in that unit and its letter is optional: `0.28` and `0.28M` both count. The same amount in a different unit (`280K`) is marked wrong, with a note that it is the right amount in the wrong unit.
 
@@ -121,6 +124,11 @@ Pass 2 (planned) adds industry primers and business judgment. Ideas parked for l
   - matching a rival
   - plant payback
 - **Every option explains itself.** Right or wrong, the page marks your answer and the right one, shows why each option is right or wrong, and adds a takeaway. Nothing moves on by itself: press Next question or Enter. A second tap within a third of a second is ignored. A wrong answer comes back later in the same round.
+- **Detailed steps, right or wrong.** Under the reasons, a button opens the full working:
+  - **See the detailed calculation** on "Run the numbers" and "Find the driver" questions: numbered steps, each with its working and why, ending with a shortcut or a trap to avoid.
+  - **How to think about it** on every other question: the logic in three or four steps, ending with a rule of thumb. "Name the situation" questions show how to tell the situation from the near misses.
+
+  The panel starts closed on each question and stays open across a hot reload.
 - **Levels** come from your last 20 answers on a skill:
   - **Learning:** once you've opened the lesson or started.
   - **Accurate:** 90% right over 10 or more.
@@ -164,7 +172,9 @@ Skills live in `biz/s1.js` (Stage 1) and `biz/s2.js` (Stage 2). Each skill has t
 - `sorts`: quick sorting drills `{q, b: [buckets], f: [[fact, bucket, why]]}`
 - `g`: generators from `biz/gen.js` as `[name, options, weight]`
 
-Before shipping new content, check it: every option needs a reason, ids must be unique, and the right answer shouldn't stand out by its length.
+Every written question needs its detailed steps in `biz/more.js`, under its id: `{s: [[lead, working, why]], c: [label, text]}`. The working is one line, a list of lines, or `''`. `c` is the closing tip, such as `['Rule of thumb', '…']` or `['Shortcut', '…']`. "Name the situation" questions use `N(skill, situation, cue, why)`, which adds the near misses for that skill. Generated questions build their own steps in `biz/gen.js`: set `DD = DS([steps], [label, text])` before the generator returns, and the wrapper attaches it as the question's `d`.
+
+Before shipping new content, check it: every option needs a reason, every written question needs its steps, ids must be unique, and the right answer shouldn't stand out by its length.
 
 Flashcards live in `biz/cards.js`. Each deck is `{id, name, short, prompt, cards}`, and each card is `[front, back, note?]`. A card's saved progress is keyed by its deck and its front, so renaming a front resets that card. Keep fronts unique within a deck.
 

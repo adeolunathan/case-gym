@@ -17,6 +17,7 @@ Ideas we've parked, to pick from later, and a log of what's been added. Newest f
 
 ## Added
 
+- **22 December 2026, Case business gym:** detailed steps on every question, right or wrong: "See the detailed calculation" for the numbers, "How to think about it" for the reasoning. Each lesson's "The math it uses" now links to those skills in Case math gym.
 - **22 December 2026:** combined both apps into Case gym. A picker leads to each workspace, Case gym at the top left returns to it, and the app reopens the workspace you used last. Case gym lives at Case math gym's old link; the old Case business gym link now points to it, and its saved progress was copied across.
 - **22 December 2026, Case business gym:** cheat sheet downloads now open a preview with two styles, clean type or handwritten.
 - **22 December 2026, Case business gym:** flashcards (148 cards in 5 decks: business terms, revenue equations, cost structures, formulas, frameworks) and a one-page cheat sheet for each of the 10 situations, with PDFs.

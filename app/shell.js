@@ -27,6 +27,8 @@ const parse = h => { if (h === 'gym') return {ws: null};
 const GYM = self.GYM = {
   add(w) { W.push(w); byId[w.id] = w; },
   on: id => cur === id,
+  /* A workspace's registration, for links from one workspace into another. */
+  get: id => byId[id] || null,
   /* The part of the address after the workspace's id, or '' when the address belongs elsewhere. */
   sub(id) { const r = parse(location.hash.slice(1)); return r && r.ws === id ? r.sub || '' : ''; },
   /* A workspace's progress changed: redraw the picker if it is showing. */

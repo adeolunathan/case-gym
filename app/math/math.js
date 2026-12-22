@@ -956,6 +956,9 @@ function drawSheet() {
 const route = () => { const h = GYM.sub(ID); return ['home', 'sprint', 'misses', 'sheet'].includes(h) ? h : 'home'; };
 function render() {
   cancelAnimationFrame(raf);
+  /* #math-skill-<id> opens the Train page on that skill; the address then settles back to #math-home. */
+  const hs = GYM.sub(ID);
+  if (hs.startsWith('skill-')) { if (byId[hs.slice(6)]) { sel = hs.slice(6); R = null; } try { history.replaceState(null, '', '#math-home'); } catch (e) { location.replace('#math-home'); } }
   const rt = route();
   if (GYM.on(ID)) {
     document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#math-' + rt && !(R && !R.done) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -1019,6 +1022,8 @@ GYM.add({
   what: 'Mental math for cases: zeros, percentages, growth, estimation and chained case math, until each one takes two or three seconds.',
   tabs: [['home', 'Train'], ['sprint', 'Sprint'], ['misses', 'Misses <span id="mc"></span>'], ['sheet', 'Cheat sheet']],
   start,
+  /* A link to one skill, for other workspaces (Case business gym's "The math it uses"). */
+  skillHref: name => { const s = SK.find(x => x.name === name); return s ? '#math-skill-' + s.id : '#math-home'; },
   snap: () => ({P, R: R && !R.done ? R : null, sel, scope}),
   leave() { cancelAnimationFrame(raf); R = null; },
   summary() {

@@ -24,6 +24,11 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0,
 const distinct = (xs, gap) => xs.every((x, i) => xs.every((y, j) => i === j || Math.abs(x - y) >= gap));
 /* Build an item with numeric options: right answer first in `opts`, then wrong ones. The app shuffles them. */
 const numItem = (k, p, q, opts, x, t) => ({k, p, q, t, o: opts, a: 0, x});
+/* The detailed calculation behind "See the detailed calculation": steps are [lead, working (a line or a list of lines), why],
+   and c is a closing [label, text], such as a shortcut or a check. A generator sets DD just before it returns; wrap() attaches it. */
+const DS = (s, c) => ({s: s.filter(Boolean), c});
+let DD = null;
+const wrap = f => o => { DD = null; const it = f(o); if (it && DD) it.d = DD; DD = null; return it; };
 
 /* ---------- Find the driver: profit ---------- */
 const BIZ = [
@@ -106,6 +111,15 @@ function driverProfit(o = {}) {
     W[cul] += ' The biggest hit.';
     const parts = DRV.filter(k => E[k]).map(k => sgn(E[k])).join(' ');
     const first = tot ? `First turn totals into per-unit numbers: price = revenue ÷ ${b.u} (${usd(p1)} → ${usd(p2)}); variable cost per ${b.u1} = variable costs ÷ ${b.u} (${usd(c1)} → ${usd(c2)}). ` : '';
+    DD = DS([
+      tot && ['Turn the totals into per-unit numbers.', [`Price = revenue ÷ ${b.u}: ${usd(p1 * v1)} ÷ ${big(v1)} = ${usd(p1)}, then ${usd(p2 * v2)} ÷ ${big(v2)} = ${usd(p2)}`, `Cost per ${b.u1} = variable costs ÷ ${b.u}: ${usd(c1 * v1)} ÷ ${big(v1)} = ${usd(c1)}, then ${usd(c2 * v2)} ÷ ${big(v2)} = ${usd(c2)}`], 'The drivers work per unit, so get price and cost per unit for both years first.'],
+      ['Write the profit equation.', `Profit = ${b.u} × (price − cost per ${b.u1}) − fixed costs`, 'Four things can move profit. Size each one in dollars while holding the others still.'],
+      ['Price effect.', p2 === p1 ? 'Price was flat: $0' : `(${usd(p2)} − ${usd(p1)}) × ${big(v2)} ${b.u} = ${sgn(E.p)}`, 'A price change applies to every unit sold this year.'],
+      ['Volume effect.', v2 === v1 ? 'Volume was flat: $0' : `(${big(v2)} − ${big(v1)}) × ${usd(p1 - c1)} = ${sgn(E.v)}`, `Each ${b.u1} gained or lost is worth last year’s margin on it: ${usd(p1)} − ${usd(c1)} = ${usd(p1 - c1)}.`],
+      ['Variable cost effect.', c2 === c1 ? `Cost per ${b.u1} was flat: $0` : `(${usd(c1)} − ${usd(c2)}) × ${big(v2)} ${b.u} = ${sgn(E.c)}`, `A change in cost per ${b.u1} hits every unit sold this year. A rise lowers profit.`],
+      ['Fixed cost effect.', F2 === F1 ? 'Fixed costs were flat: $0' : `${usd(F1)} → ${usd(F2)}: ${sgn(E.f)}`, 'Fixed costs come straight off profit, dollar for dollar.'],
+      ['Add them up.', DRV.filter(k => E[k]).length > 1 ? `${parts} = ${sgn(P2 - P1)}` : `Only ${low(L[cul])} moved: ${sgn(P2 - P1)}`, `That matches the drop from ${usd(P1)} to ${usd(P2)}, so nothing is missing. The biggest piece is ${low(L[cul])}: that’s the driver.`]],
+      ['Rule of thumb', 'Size every driver in dollars, not percent. A small move on a big base can beat a big move on a small one.']);
     return {k: 'Find the driver', t: tb, q: `${b.n}’s profit fell from ${usd(P1)} to ${usd(P2)}. What drove most of the drop?`,
       o: DRV.map(k => [L[k], W[k]]), a: DRV.indexOf(cul), keep: 1,
       x: `${first}Size each driver; together they explain the whole change: ${parts} = ${sgn(P2 - P1)}. ${L[cul]} is the culprit, so the next question is why. Here that could be ${or3(b.why[cul])}.`};
@@ -151,6 +165,15 @@ function driverRevenue() {
       v: V2 === V1 ? `Total ${b.u} were flat, so no effect.` : `Total ${b.u} ${V2 > V1 ? 'up' : 'down'} ${big(Math.abs(V2 - V1))} × last year’s average price ${usd(a1)} = ${sgn(E.v)}.`,
       m: s1 === s2 ? 'The mix did not change.' : `${b.a[0]} went from ${pct(s1, 0)} to ${pct(s2, 0)} of ${b.u}. At last year’s prices that moves the average price from ${usd(a1)} to ${usd(a1n)}: ${usd(a1n - a1)} × ${big(V2)} = ${sgn(E.m)}.`};
     W[cul] += ' The biggest effect.';
+    const parts = ['p', 'v', 'm'].filter(k => E[k]).map(k => sgn(E[k])).join(' ');
+    DD = DS([
+      ['Write the equation.', `Revenue = total ${b.u} × average price`, 'The average price moves for two reasons: list prices (price) and which products people buy (mix). So there are three drivers: volume, price and mix.'],
+      ['Find last year’s average price.', `${pct(s1, 0)} × ${usd(pa1)} + ${pct(1 - s1, 0)} × ${usd(pb1)} = ${usd(a1)}`, `${b.a[0]} were ${pct(s1, 0)} of ${b.u} last year and ${low(b.b[0])} the rest, so weight each price by its share.`],
+      ['Volume effect.', V2 === V1 ? `Total ${b.u} were flat: $0` : `(${big(V2)} − ${big(V1)}) × ${usd(a1)} = ${sgn(E.v)}`, `${cap(b.u)} gained or lost, each worth last year’s average price.`],
+      ['Mix effect.', s1 === s2 ? 'The mix didn’t change: $0' : [`${b.a[0]}: ${pct(s1, 0)} → ${pct(s2, 0)} of ${b.u}`, `Average at last year’s prices: ${pct(s2, 0)} × ${usd(pa1)} + ${pct(1 - s2, 0)} × ${usd(pb1)} = ${usd(a1n)}`, `(${usd(a1n)} − ${usd(a1)}) × ${big(V2)} = ${sgn(E.m)}`], 'Keep last year’s prices and change only who buys what. A shift toward the cheaper product pulls the average price down.'],
+      ['Price effect.', E.p === 0 ? 'Prices were flat: $0' : [`${b.a[0]}: (${usd(pa2)} − ${usd(pa1)}) × ${big(va2)} = ${sgn((pa2 - pa1) * va2)}`, `${b.b[0]}: (${usd(pb2)} − ${usd(pb1)}) × ${big(vb2)} = ${sgn((pb2 - pb1) * vb2)}`], 'Each product’s price change, on the units of it sold this year.'],
+      ['Add them up.', ['p', 'v', 'm'].filter(k => E[k]).length > 1 ? `${parts} = ${sgn(R2 - R1)}` : `Only ${low(L[cul])} moved: ${sgn(R2 - R1)}`, `The three pieces explain the whole change. The biggest is ${low(L[cul])}: that’s the driver.`]],
+      ['Rule of thumb', 'Revenue moved but price and volume didn’t? It’s mix: customers shifted toward cheaper (or pricier) products.']);
     return {k: 'Find the driver', t: {h: ['', 'Last year', 'This year'], r: [
         [b.a[0] + ' sold', big(va1), big(va2)], [b.b[0] + ' sold', big(vb1), big(vb2)],
         [b.a[0] + ': price', usd(pa1), usd(pa2)], [b.b[0] + ': price', usd(pb1), usd(pb2)], ['Revenue', usd(R1), usd(R2)]]},
@@ -188,6 +211,12 @@ function segment() {
       [others[0].name + ': revenue fell', line(others[0])], [others[1].name + ': costs rose', line(others[1])]];
     const rows = []; S.forEach(s => { rows.push([s.name + ': revenue', usd(s.R1), usd(s.R2)], [s.name + ': costs', usd(s.C1), usd(s.C2)]); });
     rows.push(['Total profit', usd(P1), usd(P2)]);
+    DD = DS([
+      ['Find each piece’s profit change.', S.map(s => `${s.name}: revenue ${sgn(s.R2 - s.R1)}, costs ${sgn(s.C2 - s.C1)} → profit ${sgn(s.dP)}`), 'Profit change = revenue change − cost change, piece by piece. A rise in costs counts against profit.'],
+      ['Find the piece that moved.', `${c.name}: ${sgn(c.dP)} of the ${sgn(P2 - P1)} total`, 'The other pieces barely moved, so the problem sits here.'],
+      ['Revenue or costs?', `Revenue ${sgn(c.R2 - c.R1)}, costs ${sgn(c.C2 - c.C1)}`, kind === 'rev' ? 'Revenue fell while costs didn’t rise, so revenue is the problem.' : 'Revenue barely moved while costs rose, so costs are the problem.'],
+      ['Dig one level down.', '', kind === 'rev' ? 'Next ask: was it price or volume, and which customers?' : 'Next ask: which cost line, and is it per unit or in total?']],
+      ['Rule of thumb', 'Cut by piece first (region, product, channel), then split that piece into revenue and costs. Two cuts usually find the problem.']);
     return {k: 'Find the driver', t: {h: ['', 'Last year', 'This year'], r: rows},
       q: `${b.n}’s profit fell from ${usd(P1)} to ${usd(P2)}. Where is the problem?`, o: opts, a: 0,
       x: `Cut the business into pieces and find the one that moved: profit change by piece is ${S.map(s => low(s.name) + ' ' + sgn(s.dP)).join(', ')}. Then ask whether its revenue or its costs did it, and dig one level down: ${kind === 'rev' ? 'price or volume, and which customers' : 'which cost line, and per unit or in total'}.`};
@@ -208,6 +237,13 @@ function opLev() {
     const d = pk([.05, .1, .2]), up = Math.random() < .35, ok = d * (R - V) / P, w1 = d, w2 = d * R / P;
     if (!distinct([ok, w1, w2], .04)) continue;
     const f = x => (up ? '+' : '−') + pct(x, 0);
+    const cm = R - V, dc = d * cm, P2 = up ? P + dc : P - dc, lev = cm / P;
+    DD = DS([
+      ['Find what each sale leaves over.', `${usd(R)} revenue − ${usd(V)} variable costs = ${usd(cm)}`, 'This is the contribution. It pays the fixed costs, and whatever is left is profit.'],
+      [`${up ? 'Grow' : 'Shrink'} it with volume.`, `${usd(cm)} × ${pct(d, 0)} = ${usd(dc)} ${up ? 'more' : 'less'}`, `Prices and cost per unit stay the same, so revenue and variable costs both move ${pct(d, 0)}, and so does the contribution.`],
+      ['Fixed costs don’t move.', `${usd(P)} ${up ? '+' : '−'} ${usd(dc)} = ${usd(P2)}${P2 < 0 ? ', a loss' : ' profit'}`, `Fixed costs stay at ${usd(F)}, so the whole change lands on profit.`],
+      ['Turn it into a percent.', `${usd(dc)} ÷ ${usd(P)} = ${fmt(ok, 2)}, which is ${f(ok)}`, 'Percent change = change ÷ starting profit.']],
+      ['Shortcut', `Contribution ÷ profit = ${usd(cm)} ÷ ${usd(P)} = ${fmt(lev, 2)}. Profit moves that many times the volume change: ${pct(d, 0)} × ${fmt(lev, 2)} = ${pct(ok, 0)}.`]);
     return numItem('Run the numbers', `${b.n} has revenue of ${usd(R)}, variable costs of ${usd(V)} and fixed costs of ${usd(F)}, so profit is ${usd(P)}.`,
       `If sales volume ${up ? 'rises' : 'falls'} ${pct(d, 0)} (same prices, same cost per unit), what happens to profit?`,
       [[f(ok), `Revenue and variable costs both move ${pct(d, 0)}, so contribution (${usd(R - V)}) moves ${usd(d * (R - V))}. Fixed costs stay put, so profit moves ${usd(d * (R - V))} ÷ ${usd(P)} = ${f(ok)}.`],
@@ -235,6 +271,11 @@ function breakeven() {
     const setup = `${b.n} sells ${b.u} at ${usd(P)} each. Each costs ${usd(c)} to make or serve, and fixed costs are ${usd(F)} ${b.per}.`;
     if (kind === 'units') {
       const w1 = F / P, w2 = F / c; if (!distinct([N, w1, w2], N * .08)) continue;
+      DD = DS([
+        ['Find the margin on each one.', `${usd(P)} − ${usd(c)} = ${usd(m)}`, `Each one sold leaves ${usd(m)} to put toward the fixed costs.`],
+        ['Divide the fixed costs by it.', `${usd(F)} ÷ ${usd(m)} = ${big(N)} ${b.u}`, 'That’s how many margins it takes to cover the fixed costs. Sell fewer and it loses money; sell more and it makes a profit.'],
+        ['Check.', `${big(N)} × ${usd(m)} = ${usd(F)}`, 'At breakeven, the total margin exactly covers the fixed costs.']],
+        ['Rule of thumb', 'Breakeven = fixed costs ÷ (price − variable cost). Never divide by the price alone.']);
       return numItem('Run the numbers', setup, `How many ${b.u} must it sell to break even?`,
         [[big(N), `Each one leaves ${usd(P)} − ${usd(c)} = ${usd(m)} to cover fixed costs. ${usd(F)} ÷ ${usd(m)} = ${big(N)}.`],
          [big(Math.round(w1)), `That divides by the price and forgets that each ${b.u.replace(/s$/, '')} also has its own cost.`],
@@ -243,6 +284,11 @@ function breakeven() {
     }
     if (kind === 'rev') {
       const ok = F / (m / P), w1 = F, w2 = F / (c / P); if (!distinct([ok, w1, w2], ok * .08)) continue;
+      DD = DS([
+        ['Find the margin on each one.', `${usd(P)} − ${usd(c)} = ${usd(m)}`, `Each one sold leaves ${usd(m)} to put toward the fixed costs.`],
+        ['Turn it into a share of revenue.', `${usd(m)} ÷ ${usd(P)} = ${pct(m / P)}`, `Every dollar of revenue leaves ${pct(m / P)} toward the fixed costs.`],
+        ['Divide the fixed costs by that share.', `${usd(F)} ÷ ${pct(m / P)} = ${usd(ok)}`, 'The revenue at which that share exactly covers the fixed costs.']],
+        ['Check', `Breakeven units × price: ${usd(F)} ÷ ${usd(m)} = ${big(N)} ${b.u}, and ${big(N)} × ${usd(P)} = ${usd(N * P)}. Same answer.`]);
       return numItem('Run the numbers', setup, 'How much revenue does it need to break even?',
         [[usd(ok), `Margin is ${usd(m)} of every ${usd(P)}, or ${pct(m / P)} of revenue. ${usd(F)} ÷ ${pct(m / P)} = ${usd(ok)}. Check: ${big(N)} × ${usd(P)} = ${usd(N * P)}.`],
          [usd(w1), `Revenue equal to fixed costs leaves nothing to pay for the ${b.u} themselves.`],
@@ -251,6 +297,12 @@ function breakeven() {
     }
     const S = sig(N * rf(.6, 1.6), 2); if (Math.abs(S - N) < N * .1) continue;
     const ok = S * m - F, w1 = S * P - F, w2 = S * m; if (!distinct([ok, w1, w2], Math.max(1, Math.abs(ok) * .1))) continue;
+    DD = DS([
+      ['Find the margin on each one.', `${usd(P)} − ${usd(c)} = ${usd(m)}`, 'What each one sold leaves after its own cost.'],
+      ['Multiply by the number sold.', `${big(S)} × ${usd(m)} = ${usd(S * m)}`, 'The total margin from everything it sold.'],
+      ['Take off the fixed costs.', `${usd(S * m)} − ${usd(F)} = ${sgn(ok)}`, ok < 0 ? 'Negative, so it makes a loss.' : 'What’s left is profit.'],
+      ['Sanity-check against breakeven.', `${usd(F)} ÷ ${usd(m)} = ${big(N)} ${b.u} to break even`, `It sells ${big(S)}, ${S > N ? 'above breakeven, so a profit makes sense' : 'below breakeven, so a loss makes sense'}.`]],
+      ['Shortcut', `Profit = (units sold − breakeven units) × margin: (${big(S)} − ${big(N)}) × ${usd(m)} = ${sgn(ok)}.`]);
     return numItem('Run the numbers', setup, `It sells ${big(S)} ${b.u}. What is its profit?`,
       [[sgn(ok), `${big(S)} × ${usd(m)} margin = ${usd(S * m)}, minus ${usd(F)} fixed = ${sgn(ok)}.${ok < 0 ? ' A loss: it is below breakeven of ' + big(N) + '.' : ''}`],
        [sgn(w1), `That treats all revenue as profit and forgets each ${b.u.replace(/s$/, '')} costs ${usd(c)}.`],
@@ -277,6 +329,12 @@ function ltv() {
       [good ? `No: lifetime margin is less than the ${usd(A)} cost to win a customer` : `Yes: each customer brings more margin than ${usd(A)}`, `The margin over a customer’s life is ${usd(L)}, which is ${good ? 'more' : 'less'} than ${usd(A)}.`]];
     if (Rv > A) o.push([`Yes: lifetime revenue of ${usd(Rv)} is well above ${usd(A)}`, `That uses revenue, not margin. Only the margin (${pct(g, 0)} of each payment) pays back the cost of winning the customer.`]);
     o.push([`No: the first month’s margin of ${usd(m)} is far below ${usd(A)}`, `Customers pay every month. Judge the whole lifetime, not month one.`]);
+    DD = DS([
+      ['Find the monthly margin.', `${usd(f)} × ${pct(g, 0)} = ${usd(m)}`, 'Only the margin pays back what it cost to win the customer, not the whole fee.'],
+      ['Work out how long a customer stays.', `1 ÷ ${pct(r)} = ${fmt(life)} months`, `If ${pct(r)} cancel each month, the average customer stays 1 ÷ churn months.`],
+      ['Multiply for the lifetime value.', `${usd(m)} × ${fmt(life)} = ${usd(L)}`, 'Margin each month × months they stay.'],
+      ['Compare with the cost to win them.', `${usd(L)} ÷ ${usd(A)} = ${fmt(L / A, 1)}×`, good ? 'Each customer brings back more than they cost to win, so it’s worth it.' : 'Each customer brings back less than they cost to win, so every new one loses money.']],
+      ['Rule of thumb', 'Lifetime value = monthly margin ÷ monthly churn. Healthy businesses want it at least 3× the cost to win a customer.']);
     return {k: 'Run the numbers', p: `${b.n} charges ${usd(f)} a month at a ${pct(g, 0)} gross margin. Each month ${pct(r)} of customers cancel. Winning a new customer costs ${usd(A)} in marketing.`,
       q: 'Is it worth paying that to win a customer?', o, a: 0,
       x: `Lifetime value = monthly margin ÷ monthly churn (${usd(m)} ÷ ${pct(r)} = ${usd(L)}). Compare it with the cost to acquire a customer. Healthy businesses aim for lifetime value of at least 3× that cost${good ? (L / A >= 3 ? '; this one clears it.' : '; this one is positive but thin.') : '.'}`};
@@ -303,10 +361,18 @@ function chainSplit() {
     if (pr.filter(x => x * 1.2 > mx).length > 1) continue;
     const kind = Math.random() < .5 ? 'most' : 'share', tb = {h: ['Step', 'Price'], r: [[`${b.s[0]}’s cost to make it`, usd(a)], [`${b.s[0]} sells to ${low(b.s[1])} at`, usd(bb)], [`${b.s[1]} sells to ${low(b.s[2])} at`, usd(c)], [`${b.s[2]} sells to shoppers at`, usd(d)]]};
     const p = `Here is how the price of ${b.n} builds up.`;
+    if (kind === 'most') DD = DS([
+      ['Work out each player’s gap.', [`${b.s[0]}: ${usd(bb)} − ${usd(a)} = ${usd(pr[0])}`, `${b.s[1]}: ${usd(c)} − ${usd(bb)} = ${usd(pr[1])}`, `${b.s[2]}: ${usd(d)} − ${usd(c)} = ${usd(pr[2])}`], 'Each player keeps what it charges minus what it pays.'],
+      ['Pick the biggest.', `${b.s[j]}: ${usd(mx)} a unit, ${pct(mx / d, 0)} of the shelf price`, 'These are gross margins: each player still pays its own running costs out of them.']],
+      ['Rule of thumb', 'Whoever controls the customer, or the scarce step in the chain, usually keeps the most.']);
     if (kind === 'most') return {k: 'Run the numbers', p, t: tb, q: 'Who makes the most money on each one?', keep: 1,
       o: b.s.map((s, i) => [s, `${usd([bb, c, d][i])} − ${usd([a, bb, c][i])} = ${usd(pr[i])} per unit${i === j ? ', the most.' : '.'}`]), a: j,
       x: `Each player keeps the gap between what it pays and what it charges. Shares of the shelf price: ${b.s.map((s, i) => low(s.replace(/^The /, '')) + ' ' + pct(pr[i] / d, 0)).join(', ')}, and ${pct(a / d, 0)} is the cost to make it. Whoever controls the customer or the scarce step usually keeps the most. These are gross margins: each player still pays its own running costs.`};
     const sh = pr[2] / d, w1 = pr[2] / c, w2 = (d - bb) / d; if (!distinct([sh, w1, w2], .03)) continue;
+    DD = DS([
+      [`Find what ${low(b.s[2])} keeps.`, `${usd(d)} − ${usd(c)} = ${usd(pr[2])}`, `It buys at ${usd(c)} and sells at ${usd(d)}.`],
+      ['Divide by the shelf price.', `${usd(pr[2])} ÷ ${usd(d)} = ${pct(sh, 0)}`, 'A share of the shelf price is always divided by the selling price.']],
+      ['Watch the base', `Divide by the buying price instead and you get the markup: ${usd(pr[2])} ÷ ${usd(c)} = ${pct(w1, 0)}. A markup on cost always looks bigger than a margin on price.`]);
     return numItem('Run the numbers', p, `What share of the shelf price does ${low(b.s[2])} keep?`,
       [[pct(sh, 0), `${usd(d)} − ${usd(c)} = ${usd(pr[2])}, and ${usd(pr[2])} ÷ ${usd(d)} = ${pct(sh, 0)}.`],
        [pct(w1, 0), `That divides by what ${low(b.s[2])} pays (${usd(c)}): a markup, not a share of the shelf price.`],
@@ -324,6 +390,11 @@ function share() {
       const S = rnd(5, 40) / 100, X = rnd(2, 15) / 100, Y = rnd(-5, 20) / 100, ok = S * (1 + Y) / (1 + X), w1 = S + Y - X, w2 = S * (1 + Y);
       if (Math.abs(X - Y) < .02 || !distinct([ok, w1, w2, S], .004) || w1 <= 0) continue;
       const f = x => pct(x);
+      DD = DS([
+        ['Write share as a fraction.', 'Share = client’s sales ÷ market size', 'So the share moves with the client’s growth, divided by the market’s growth.'],
+        ['Grow the top and the bottom.', `${pct(S, 0)} × (1 ${Y >= 0 ? '+' : '−'} ${pct(Math.abs(Y), 0)}) ÷ (1 + ${pct(X, 0)})`, `The client’s sales ${Y >= 0 ? 'grew' : 'fell'} ${pct(Math.abs(Y), 0)}; the market grew ${pct(X, 0)}.`],
+        ['Work it out.', `${pct(S, 0)} × ${fmt(1 + Y)} ÷ ${fmt(1 + X)} = ${pct(ok)}`, ok < S ? `It lost share${Y > 0 ? ': its sales grew, but more slowly than the market' : ''}.` : 'It gained share: its sales grew faster than the market.']],
+        ['Quick check', 'Grow slower than the market and you lose share, even while sales rise. Grow faster and you gain it.']);
       return numItem('Run the numbers', `Last year your client had ${pct(S, 0)} of the ${m} market. This year the market grew ${pct(X, 0)} and your client’s sales ${Y >= 0 ? 'grew ' + pct(Y, 0) : 'fell ' + pct(-Y, 0)}.`,
         'What is its market share now?',
         [[f(ok), `Share = your sales ÷ market. ${pct(S, 0)} × (1 ${Y >= 0 ? '+' : '−'} ${pct(Math.abs(Y), 0)}) ÷ (1 + ${pct(X, 0)}) = ${f(ok)}. ${ok < S ? 'It lost share' : 'It gained share'}${Y > 0 && ok < S ? ' even though its sales grew.' : '.'}`],
@@ -333,6 +404,11 @@ function share() {
         `Growing slower than the market means losing share, even while sales rise. Always compare the client’s growth with the market’s.`);
     }
     const S = pk([.04, .05, .08, .1, .12, .15, .2, .25, .4]), A = sig(rf(20e6, 400e6), 2), ok = A / S, w1 = A * S, w2 = ok * 10;
+    DD = DS([
+      ['Rearrange share = sales ÷ market.', 'Market = sales ÷ share', 'You know the sales and the share, so solve for the market.'],
+      ['Divide.', `${usd(A)} ÷ ${pct(S, 0)} = ${usd(ok)}`, `Dividing by ${pct(S, 0)} is the same as multiplying by ${Math.abs(100 / S - Math.round(100 / S)) < 1e-6 ? '' : 'about '}${fmt(1 / S)}.`],
+      ['Check by multiplying back.', `${usd(ok)} × ${pct(S, 0)} = ${usd(A)}`, 'The client’s sales come back, so the answer fits.']],
+      ['Rule of thumb', 'The market is always bigger than the client, so dividing by a share must give a bigger number.']);
     return numItem('Run the numbers', `Your client sells ${usd(A)} of ${m} a year, which is ${pct(S, 0)} of the market.`, 'How big is the market?',
       [[usd(ok), `Market = sales ÷ share: ${usd(A)} ÷ ${pct(S, 0)} = ${usd(ok)}.`], [usd(w1), 'That multiplies by the share; divide instead.'],
        [usd(w2), 'A slip of one zero. Sanity check: the client’s sales should be ' + pct(S, 0) + ' of the answer.']],
@@ -360,6 +436,12 @@ function lever() {
       [`Raise prices ${pct(y, 0)} and lose no one`, R * y, `${pct(y, 0)} × ${usd(R)} = ${usd(R * y)}.`]];
     const g = L.map(l => l[1]).sort((a, b) => b - a); if (g[0] < g[1] * 1.15) continue;
     const j = L.findIndex(l => l[1] === g[0]); if (t < 450 && j !== want) continue;
+    DD = DS([
+      ['Write the revenue equation.', [`Revenue = ${b.c} × ${b.vis} each × spend per ${b.per}`, `${big(C)} × ${n} × ${usd(s)} = ${usd(R)}`], 'Each lever moves one of these three factors (or the price).'],
+      ['Turn each lever into a % change.', [`${L[0][0]}: +${pct(x, 0)}`, `${L[1][0]}: +${pct(k / n)}`, `${L[2][0]}: +${pct(d / s)}`, `${L[3][0]}: +${pct(y, 0)}`], 'Revenue is a product, so raising one factor by a % raises revenue by the same %.'],
+      ['Size each in dollars.', L.map(l => `${l[0]}: ${usd(l[1])}`), `Each % × ${usd(R)} of revenue.`],
+      ['Pick the biggest.', `${L[j][0]}: ${usd(L[j][1])}`, 'Then ask what each lever would cost and how likely it is.']],
+      ['Shortcut', 'Step 2 is enough: every lever multiplies the same revenue, so the biggest % change is the biggest lever.']);
     return {k: 'Run the numbers', p: `${b.n} has ${big(C)} ${b.c}. Each makes ${n} ${b.vis} a year and spends ${usd(s)} per ${b.per}, so revenue is ${usd(R)}.`,
       q: 'Which lever adds the most revenue?', o: L.map((l, i) => [l[0], l[2] + (i === j ? ' The biggest.' : '')]), a: j, keep: 1,
       x: `Revenue = ${b.c} × ${b.vis} each × spend per ${b.per}. Turn every lever into a % change of one factor (+${pct(x, 0)}, +${pct(k / n, 0)}, +${pct(d / s, 0)}, +${pct(y, 0)}) and the biggest is obvious. Then ask what each would cost and how likely it is.`};
@@ -381,6 +463,12 @@ function costCut() {
     const picks = shuffle(lines.slice()).slice(0, 4).map(([n, v]) => { const sz = v > T * .2 ? 'small' : v > T * .08 ? pk(['small', 'mid']) : pk(['mid', 'big']), c = pk(CUTS[sz]); return [n, v, c, v * c]; });
     const g = picks.map(p => p[3]).sort((a, b) => b - a); if (g[0] < g[1] * 1.15) continue;
     const j = picks.findIndex(p => p[3] === g[0]);
+    const deep = Math.max(...picks.map(q => q[2]));
+    DD = DS([
+      ['Size each idea: base × % cut.', picks.map(q => `${q[0]}: ${pct(q[2], 0)} × ${usd(q[1])} = ${usd(q[3])}`), 'The saving depends on how big the line is, not just on how deep the cut is.'],
+      ['Pick the biggest.', `Cut ${low(picks[j][0])} by ${pct(picks[j][2], 0)}: ${usd(picks[j][3])}`, picks[j][2] < deep ? 'A smaller cut wins because it comes off a much bigger line.' : 'It’s also the deepest cut, on a line big enough to matter.'],
+      ['Check it’s realistic.', '', `Before recommending it, ask whether ${low(picks[j][0])} can really be cut ${pct(picks[j][2], 0)}, how fast, and what it would risk.`]],
+      ['Rule of thumb', 'Start with the biggest cost lines. A few percent off a line that’s a third of costs beats 30% off a line that’s 5%.']);
     return {k: 'Run the numbers', p: `${b.n} spends ${usd(T)} a year. The main lines are below.`, t: {h: ['Cost line', 'Per year'], r: lines.map(([n, v]) => [n, usd(v)])},
       q: 'Which of these ideas saves the most?', keep: 1,
       o: picks.map((p, i) => [`Cut ${low(p[0])} by ${pct(p[2], 0)}`, `${pct(p[2], 0)} × ${usd(p[1])} = ${usd(p[3])}${i === j ? ', the biggest.' : '.'}`]), a: j,
@@ -399,6 +487,12 @@ function priceCut() {
     const ok = up ? 1 - cm1 / cm2 : cm1 / cm2 - 1, w1 = d, w2 = p * d / cm1;
     if (!distinct([ok, w1, w2], .03) || ok > 3) continue;
     const s = `${b.n} sells ${b.u} at ${usd(p)}; each costs ${usd(c)} to make, so the margin is ${usd(cm1)}.`;
+    DD = DS([
+      ['Find today’s margin on each one.', `${usd(p)} − ${usd(c)} = ${usd(cm1)}`, 'Profit = units × margin, so think in margin, not price.'],
+      [`Find the margin after the ${up ? 'rise' : 'cut'}.`, `${usd(up ? p * (1 + d) : p * (1 - d))} − ${usd(c)} = ${usd(cm2)}`, `The cost of each one doesn’t change, so the whole price ${up ? 'rise adds to' : 'cut comes out of'} the margin.`],
+      ['Find the volume for the same profit.', up ? `${usd(cm1)} ÷ ${usd(cm2)} = ${pct(cm1 / cm2, 0)} of today’s volume` : `${usd(cm1)} ÷ ${usd(cm2)} = ${fmt(cm1 / cm2)}× today’s volume`, 'Same profit means units × margin stays the same, so units move in proportion to the margin.'],
+      [up ? 'Turn it into the volume it can lose.' : 'Turn it into a % rise.', up ? `100% − ${pct(cm1 / cm2, 0)} = ${pct(ok, 0)}` : `${fmt(cm1 / cm2)} − 1 = +${pct(ok, 0)}`, up ? `The ${pct(d, 0)} price rise grows the margin by ${pct(p * d / cm1, 0)} (${usd(p * d)} on top of ${usd(cm1)}), so each sale earns much more and fewer are needed.` : `The ${pct(d, 0)} price cut shrinks the margin by ${pct(p * d / cm1, 0)} (${usd(p * d)} of ${usd(cm1)}), so each sale earns much less and many more are needed.`]],
+      ['Rule of thumb', 'Required volume = old margin ÷ new margin. The thinner the margin, the more a price change matters.']);
     return numItem('Run the numbers', s, up ? `If it raises the price ${pct(d, 0)}, how much volume can it lose and still make the same profit?` : `If it cuts the price ${pct(d, 0)}, how much must volume rise to keep the same profit?`,
       [[pct(ok, 0), up ? `New margin ${usd(p * (1 + d))} − ${usd(c)} = ${usd(cm2)}. Same profit needs ${usd(cm1)} ÷ ${usd(cm2)} = ${pct(cm1 / cm2, 0)} of today’s volume, so it can lose ${pct(ok, 0)}.`
           : `New margin ${usd(p * (1 - d))} − ${usd(c)} = ${usd(cm2)}. Same profit needs ${usd(cm1)} ÷ ${usd(cm2)} = ${fmt(cm1 / cm2)}× the volume: +${pct(ok, 0)}.`],
@@ -416,6 +510,12 @@ function entryPay() {
     const I = sig(P * Y, 2), y = I / P, N = pk([3, 4, 5]), w1 = I / (M * s), w2 = I / (M * m);
     if (!distinct([y, w1, w2], .6) || Math.abs(y - N) < .5) continue;
     const vd = v => v <= N ? 'inside the target: enter' : 'beyond the target: don’t enter on these numbers';
+    DD = DS([
+      ['Find the client’s revenue.', `${usd(M)} × ${pct(s, 0)} = ${usd(M * s)} a year`, 'Its slice of the market.'],
+      ['Turn it into profit.', `${usd(M * s)} × ${pct(m, 0)} = ${usd(P)} a year`, 'Only profit pays back an investment, not revenue.'],
+      ['Divide the entry cost by it.', `${usd(I)} ÷ ${usd(P)} = ${fmt(y, 1)} years`, 'The years of profit it takes to earn back the entry cost.'],
+      ['Compare with the target.', `${fmt(y, 1)} years against ${N}`, y <= N ? 'Inside the target, so enter on these numbers.' : 'Beyond the target, so don’t enter on these numbers.']],
+      ['Reality check', 'Share takes years to build, so real payback is usually slower than this. Ask how fast the client can reach that share.']);
     return numItem('Run the numbers', `A client could enter the market for ${pk(ENTRY)}, worth ${usd(M)} a year. It expects to win ${pct(s, 0)} share at a ${pct(m, 0)} profit margin. Entry costs ${usd(I)}, and the client wants its money back within ${N} years.`,
       'What does the payback look like?',
       [[`About ${fmt(y, 1)} years, ${vd(y)}`, `Profit a year = ${usd(M)} × ${pct(s, 0)} × ${pct(m, 0)} = ${usd(P)}. ${usd(I)} ÷ ${usd(P)} = ${fmt(y, 1)} years.`],
@@ -436,6 +536,11 @@ function cannibal() {
     const b = pk(LAUNCH), S = sig(rf(1e6, 20e6), 2), mn = rnd(2, 12), mo = rnd(mn + 1, mn * 3), c = pk([.2, .3, .4, .5, .6, .7]);
     const ok = S * mn - S * c * mo, w1 = S * mn, w2 = S * (mn - mo), w3 = S * mn * (1 - c);
     if (!distinct([ok, w1, w2, w3], Math.max(Math.abs(ok) * .1, S * .5))) continue;
+    DD = DS([
+      ['Profit from the new product.', `${big(S)} × ${usd(mn)} = ${usd(S * mn)}`, 'Every unit sold earns the new margin.'],
+      ['Profit lost on switchers.', [`${pct(c, 0)} × ${big(S)} = ${big(S * c)} buyers who switch`, `${big(S * c)} × ${usd(mo)} = ${usd(S * c * mo)}`], `They would have bought ${b.old}, so the client loses that product’s margin on each.`],
+      ['Net gain.', `${usd(S * mn)} − ${usd(S * c * mo)} = ${sgn(ok)}`, ok < 0 ? 'Negative: the launch loses money overall.' : 'Positive: the launch adds profit even after cannibalisation.']],
+      ['Shortcut', `Per unit of the new product: ${usd(mn)} − ${pct(c, 0)} × ${usd(mo)} = ${usd(mn - c * mo)}. × ${big(S)} = ${sgn(ok)}.`]);
     return numItem('Run the numbers', `${b.n} plans to launch ${b.np}, expected to sell ${big(S)} units a year at a ${usd(mn)} margin each. Research says ${pct(c, 0)} of those buyers would otherwise have bought ${b.old}, which earns ${usd(mo)} each.`,
       'How much profit does the launch add each year?',
       [[sgn(ok), `New profit ${big(S)} × ${usd(mn)} = ${usd(S * mn)}. Lost profit ${pct(c, 0)} × ${big(S)} × ${usd(mo)} = ${usd(S * c * mo)}. Net ${sgn(ok)}.${ok < 0 ? ' The launch loses money overall.' : ''}`],
@@ -453,6 +558,11 @@ function dealPay() {
     const P = sig(rf(10e6, 80e6), 2), Sy = sig(P * rf(.15, .6), 2), N = pk([5, 6, 8, 10]);
     const ok = N * (P + Sy), w1 = N * P, w2 = N * P + Sy, w3 = P + Sy;
     if (!distinct([ok, w1, w2, w3], ok * .05)) continue;
+    DD = DS([
+      ['Find the profit the client gets each year.', `${usd(P)} + ${usd(Sy)} synergies = ${usd(P + Sy)}`, 'The synergies exist only for this buyer, and they recur every year.'],
+      ['Multiply by the payback period.', `${usd(P + Sy)} × ${N} years = ${usd(ok)}`, `Pay more than this and it takes longer than ${N} years to get the money back.`],
+      ['That’s the walk-away price.', '', 'Paying it hands every dollar of synergies to the seller, so aim lower in the negotiation.']],
+      ['Rule of thumb', 'Cost synergies (shared offices, buying power) are more reliable than revenue synergies (cross-selling). Discount the second kind.']);
     return numItem('Run the numbers', `A client wants to buy ${pk(TARGETS)} that makes ${usd(P)} profit a year. Combining them would save ${usd(Sy)} a year in shared costs. The client wants its money back within ${N} years.`,
       'What is the most it should pay?',
       [[usd(ok), `Profit to the client = ${usd(P)} + ${usd(Sy)} synergies = ${usd(P + Sy)} a year. × ${N} years = ${usd(ok)}.`],
@@ -477,6 +587,11 @@ function peMoic() {
     o.push([f(w2), 'That’s only the profit growth. It ignores the change in multiple' + (D1 ? ' and the debt.' : '.')]);
     if (D1) o.push([f(w3), `That forgets the debt paid down from ${usd(D1)} to ${usd(D2)}, which adds to the equity.`]);
     else o.push([f(w5), 'That’s the gain divided by the money put in (a return of ' + pct(w5, 0) + '), not the multiple of money back.']);
+    DD = DS([
+      ['Equity in.', D1 ? [`Company value = ${usd(E1)} × ${k1} = ${usd(EV1)}`, `${usd(EV1)} − ${usd(D1)} debt = ${usd(eq1)} of the fund’s money`] : `Company value = ${usd(E1)} × ${k1} = ${usd(EV1)}, all of it the fund’s money`, D1 ? 'The fund puts in only the part not paid for with debt.' : 'With no debt, the fund pays the whole price.'],
+      ['Equity out.', D2 || D1 ? [`Company value = ${usd(E2)} × ${k2} = ${usd(E2 * k2)}`, `${usd(E2 * k2)} − ${usd(D2)} debt = ${usd(eq2)} back to the fund`] : `Company value = ${usd(E2)} × ${k2} = ${usd(eq2)}, all of it back to the fund`, D1 ? 'At the sale, the remaining debt is paid off first; the fund keeps the rest.' : 'With no debt, the fund keeps the whole sale price.'],
+      ['Divide out by in.', `${usd(eq2)} ÷ ${usd(eq1)} = ${f(ok)}`, 'Money multiple = money out ÷ money in.']],
+      ['Where the return comes from', `EBITDA grew ${fmt(E2 / E1, 1)}×, the multiple went from ${k1}× to ${k2}×${D1 ? `, and debt fell from ${usd(D1)} to ${usd(D2)}. Debt magnifies all three` : ''}.`]);
     return numItem('Run the numbers', `A fund buys a company with ${usd(E1)} of EBITDA (profit before interest, tax and depreciation) at ${k1}× EBITDA, ${D1 ? `using ${usd(D1)} of debt` : 'using no debt'}. Five years later EBITDA is ${usd(E2)}, it sells at ${k2}×, and ${D1 ? `${usd(D2)} of debt is left` : 'there is still no debt'}.`,
       'What multiple of its money does the fund make?', o,
       `Money multiple = equity out ÷ equity in, where equity = EBITDA × multiple − debt. Returns come from growing EBITDA, selling at a higher multiple and paying down debt; debt magnifies all three.`);
@@ -493,6 +608,11 @@ function rivalMatch() {
     const M = v * (p * (1 - d) - c), H = v * (1 - L) * (p - c), now = v * (p - c);
     if (M <= 0 || Math.abs(M - H) < Math.max(M, H) * .06) continue;
     const best = M > H ? 0 : 1; if (t < 250 && best !== want) continue;
+    DD = DS([
+      ['Profit if it matches.', [`New margin: ${usd(p * (1 - d))} − ${usd(c)} = ${usd(p * (1 - d) - c)}`, `${big(v)} × ${usd(p * (1 - d) - c)} = ${usd(M)}`], 'It keeps every customer but earns less on each.'],
+      ['Profit if it holds.', [`${b.u.replace(/^./, x => x.toUpperCase())}: ${big(v)} × (1 − ${pct(L, 0)}) = ${big(v * (1 - L))}`, `${big(v * (1 - L))} × ${usd(p - c)} = ${usd(H)}`], `It keeps its margin but sells ${pct(L, 0)} fewer.`],
+      ['Compare.', `${usd(M)} if it matches, ${usd(H)} if it holds`, best === 0 ? 'Matching makes more this year.' : 'Holding makes more this year.']],
+      ['Shortcut', `Matching gives up ${pct(p * d / (p - c), 0)} of the margin on every unit; holding gives up ${pct(L, 0)} of the units. The smaller loss wins.`]);
     return {k: 'Run the numbers', p: `${b.n} sells ${big(v)} ${b.u} a year at ${usd(p)}, with a ${usd(p - c)} margin on each (profit ${usd(now)}). A rival cuts its price ${pct(d, 0)}. If the client holds its price, it expects to sell ${pct(L, 0)} fewer.`,
       q: 'For the most profit this year, should it match the cut or hold its price?', keep: 1,
       o: [[`Match the cut: profit ${usd(M)}`, `Keeps all ${big(v)} ${b.u}, but each now earns ${usd(p * (1 - d))} − ${usd(c)} = ${usd(p * (1 - d) - c)}: ${usd(M)}.`],
@@ -509,6 +629,11 @@ function plant() {
     if (Math.abs(D - BE) < K * .05) continue;
     if (Math.random() < .5) {
       const ok = BE / K, w1 = BE / D, w2 = 1 - ok; if (!distinct([ok, w1, w2], .05) || w1 > 2) continue;
+      DD = DS([
+        ['Find the breakeven volume.', `${usd(F)} ÷ ${usd(u)} = ${big(sig(BE, 3))} ${b.u}`, 'Running costs ÷ margin on each one: how many it must make and sell to cover the plant’s costs.'],
+        ['Turn it into a share of capacity.', `${big(sig(BE, 3))} ÷ ${big(K)} = ${pct(ok, 0)}`, 'How full the plant must run to break even.'],
+        ['Compare with demand.', `Forecast ${big(D)} = ${pct(D / K, 0)} of capacity`, D > BE ? 'Above breakeven, so it makes money if the forecast holds.' : 'Below breakeven, so the plant would lose money.']],
+        ['Rule of thumb', 'Breakeven use above about 80% is risky: a small miss on demand turns profit into loss.']);
       return numItem('Run the numbers', `${b.n} is weighing a new plant that can make ${big(K)} ${b.u} a year. Each sells at a ${usd(u)} margin over its variable cost, and the plant costs ${usd(F)} a year to run.`,
         'What share of capacity must it run at to break even?',
         [[pct(ok, 0), `Breakeven = ${usd(F)} ÷ ${usd(u)} = ${big(sig(BE, 3))} ${b.u}; ÷ ${big(K)} capacity = ${pct(ok, 0)}.`],
@@ -518,6 +643,11 @@ function plant() {
     const prof = D * u - F; if (prof <= 0) continue;
     const I = sig(prof * pk([3, 4, 5, 6, 8]), 2), ok = I / prof, w1 = I / (D * u), w2 = I / (K * u - F);
     if (!distinct([ok, w1, w2], .7)) continue;
+    const p90 = D * .9 * u - F;
+    DD = DS([
+      ['Find the profit a year at forecast demand.', [`${big(D)} × ${usd(u)} = ${usd(D * u)} of margin`, `${usd(D * u)} − ${usd(F)} running costs = ${usd(prof)}`], 'Use the forecast demand, not the capacity: the plant can only sell what customers buy.'],
+      ['Divide the building cost by it.', `${usd(I)} ÷ ${usd(prof)} = ${fmt(ok, 1)} years`, 'The years of profit it takes to earn back the building cost.']],
+      ['Stress test', p90 > 0 ? `If demand came in 10% lower, profit would be ${usd(p90)} a year and payback ${fmt(I / p90, 1)} years.` : 'If demand came in 10% lower, the plant would lose money and never pay back.']);
     return numItem('Run the numbers', `${b.n} could build a plant for ${usd(I)}. It would make up to ${big(K)} ${b.u} a year, but demand is forecast at ${big(D)}. Each earns a ${usd(u)} margin over variable cost, and the plant costs ${usd(F)} a year to run.`,
       'How many years to pay back the building cost?',
       [[`${fmt(ok, 1)} years`, `Profit a year = ${big(D)} × ${usd(u)} − ${usd(F)} = ${usd(prof)}. ${usd(I)} ÷ ${usd(prof)} = ${fmt(ok, 1)} years.`],
@@ -526,6 +656,6 @@ function plant() {
   }
 }
 
-self.GEN = {driverProfit, driverRevenue, segment, opLev, breakeven, ltv, chainSplit, share, lever, costCut, priceCut, entryPay, cannibal, dealPay, peMoic, rivalMatch, plant};
+self.GEN = Object.fromEntries(Object.entries({driverProfit, driverRevenue, segment, opLev, breakeven, ltv, chainSplit, share, lever, costCut, priceCut, entryPay, cannibal, dealPay, peMoic, rivalMatch, plant}).map(([k, f]) => [k, wrap(f)]));
 self.GH = {usd, big, pct, fmt, sgn, pk, rnd, shuffle};
 })();

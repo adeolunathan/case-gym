@@ -17,6 +17,12 @@ for (const s of SK) {
   (s.sorts || []).forEach((so, i) => so.f.forEach((f, j) => s.pool.push({s: s.id, id: `${s.id}-s${i}-${j}`, k: 'Sort it', fact: f[0], q: so.q, o: so.b.map(b => [b, '']), a: f[1], x: f[2], keep: 1})));
 }
 const itemById = {}; SK.forEach(s => s.pool.forEach(it => { itemById[it.id] = it; }));
+/* Detailed steps behind an answer: generated questions carry their own (d); written ones are in more.js, by id. */
+const MORE = self.MORE || {};
+const detail = it => it.d || (it.id && MORE[it.id]) || null;
+/* A Case math gym skill, by name, as a link into that workspace. */
+const mathHref = name => { const m = GYM.get && GYM.get('math'); return m && m.skillHref ? m.skillHref(name) : '#math-home'; };
+const isCalc = it => it.k === 'Run the numbers' || it.k === 'Find the driver';
 const genOne = s => { const g = s.g || []; if (!g.length) return null;
   const tot = g.reduce((a, x) => a + (x[2] || 1), 0); let r = Math.random() * tot, pick = g[g.length - 1];
   for (const x of g) { r -= x[2] || 1; if (r <= 0) { pick = x; break; } }
@@ -102,7 +108,7 @@ async function sync() {
   } catch (e) { setSync('Saved in this browser'); }
 }
 
-const strip = it => { const o = {}; for (const k of ['s', 'k', 'p', 't', 'tree', 'fact', 'q', 'o', 'a', 'x', 'keep', 'gen']) if (it[k] != null) o[k] = it[k]; return o; };
+const strip = it => { const o = {}; for (const k of ['s', 'k', 'p', 't', 'tree', 'fact', 'q', 'o', 'a', 'x', 'keep', 'gen', 'd']) if (it[k] != null) o[k] = it[k]; return o; };
 const missItem = m => m.id ? itemById[m.id] : m.g;
 function record(it, ok, ms) {
   const r = Math.max(.01, Math.round(ms / (goal(it) * 1000) * 100) / 100), arr = P.sk[it.s] || (P.sk[it.s] = []);
@@ -224,7 +230,7 @@ function submit(sel) {
   const ok = want.length === got.length && want.every((x, i) => x === got[i]);
   record(it, ok, ms);
   R.res[R.i] = {ok, ms, sel: got, fast: ok && ms <= goal(it) * 1000};
-  R.fb = ok ? 'ok' : 'miss'; R.fbAt = performance.now();
+  R.fb = ok ? 'ok' : 'miss'; R.fbAt = performance.now(); R.mo = 0;
   if (R.mode === 'sprint') { if (ok) R.score++; R.paused = Date.now(); }
   if (!ok && R.mode === 'train' && !it.retry) R.list.splice(Math.min(R.i + 4, R.list.length), 0, Object.assign(inst(it), {retry: 1, rv: 0, mb: 0}));
   paintFb();
@@ -234,7 +240,7 @@ function next() {
   if (!R || R.done || !R.fb) return;
   if (performance.now() - (R.fbAt || 0) < 350) return;
   if (R.paused) { R.end += Date.now() - R.paused; R.paused = 0; }
-  R.i++; R.fb = null; R.sel = [];
+  R.i++; R.fb = null; R.sel = []; R.mo = 0;
   if (R.mode === 'sprint') { if (Date.now() >= R.end) return finish(); if (R.i >= R.list.length) R.list.push(inst(anyQ(pk(sprintPool(R.scope))))); }
   else if (R.i >= R.list.length) return finish();
   R.t0 = performance.now(); scrollTo(0, 0); drawPlay();
@@ -282,6 +288,19 @@ function drawPlay() {
   </div></div>`;
   drawDots(); tick();
 }
+/* The detailed steps: closed until asked for, after right and wrong answers alike. A step is [lead, working, why]. */
+function moreHTML(it) {
+  const d = detail(it); if (!d || !d.s || !d.s.length) return '';
+  const open = !!R.mo, work = w => { const l = [].concat(w || []).filter(Boolean); return l.length ? `<div class="dw">${l.map(x => `<code>${esc(x)}</code>`).join('')}</div>` : ''; };
+  return `<div class="more"><button type="button" class="mbtn" data-act="more" aria-expanded="${open}" aria-controls="morep">${isCalc(it) ? 'See the detailed calculation' : 'How to think about it'}<i aria-hidden="true"></i></button>
+    <div class="mp" id="morep"${open ? '' : ' hidden'}><ol class="dst">${d.s.map(st => `<li><b>${esc(st[0])}</b>${work(st[1])}${st[2] ? `<span>${esc(st[2])}</span>` : ''}</li>`).join('')}</ol>${d.c ? `<p class="dtip"><b>${esc(d.c[0])}</b>${esc(d.c[1])}</p>` : ''}</div></div>`;
+}
+function toggleMore(b) {
+  R.mo = !R.mo; b.setAttribute('aria-expanded', R.mo); const mp = $('#morep'); if (!mp) return;
+  mp.hidden = !R.mo; if (!R.mo) return;
+  const nb = $('.nextbar'), lim = innerHeight - (nb ? nb.offsetHeight : 0);
+  if (mp.getBoundingClientRect().bottom > lim) b.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
 /* The marker already says right or wrong, so drop a leading “Right.” from the reason. */
 const whyText = w => { const t = String(w).replace(/^Right[.:]\s*/, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 function paintFb() {
@@ -295,7 +314,7 @@ function paintFb() {
     : `<p class="no">Not quite. The answer is ${want.map(i => LT[i]).join(want.length > 2 ? ', ' : ' and ')}.</p>`}</div>`;
   ['#chkrow', '#mh', '#kb'].forEach(k => { const e = $(k); if (e) e.remove(); });
   const last = R.mode !== 'sprint' && R.i + 1 >= R.list.length;
-  f.innerHTML = `<div class="take"><b>The takeaway</b>${esc(it.x)}</div>`;
+  f.innerHTML = moreHTML(it) + `<div class="take"><b>The takeaway</b>${esc(it.x)}</div>`;
   const nb = document.createElement('div'); nb.className = 'nextbar';
   nb.innerHTML = `<button data-act="next" id="cont">${last ? 'See results' : 'Next question'}</button><span class="small muted">${matchMedia('(hover:none)').matches ? '' : 'or press Enter'}${R.mode === 'sprint' ? (matchMedia('(hover:none)').matches ? '' : '. ') + 'The sprint clock is stopped while you read.' : ''}</span>`;
   f.after(nb);
@@ -344,7 +363,7 @@ function drawSkill(id) {
   if ((s.ex || []).length) secs2.push({id: 'ex', h: s.ex.length > 1 ? 'Worked examples' : 'A worked example', nav: 'Worked example',
     html: s.ex.map(e => `<div class="wx"><p class="wp">${esc(e.p)}</p>${e.t ? tableHTML(e.t) : ''}<ol class="ways">${e.s.map(x => `<li><div><span style="color:var(--ink)">${esc(x)}</span></div></li>`).join('')}</ol><p class="wa"><b>Answer:</b> ${esc(e.a)}</p></div>`).join('')});
   if ((s.gym || []).length) secs2.push({id: 'math', h: 'The math it uses', nav: 'The math it uses',
-    html: `<p>Practise these in Case math gym until they take two or three seconds:</p><ul class="gym">${s.gym.map(g => `<li>${esc(g)}</li>`).join('')}</ul><p><a href="#math-home">Open Case math gym</a></p>`});
+    html: `<p>Practise these in Case math gym until they take two or three seconds. Each one opens that skill:</p><ul class="gym">${s.gym.map(g => `<li><a href="${mathHref(g)}">${esc(g)}</a></li>`).join('')}</ul>`});
   const kc = kinds(s), kl = Object.entries(kc).map(([k, n]) => `${k} (${n})`).concat((s.g || []).length ? ['questions with new numbers every time'] : []);
   secs2.push({id: 'drill', h: 'Drill it until it is automatic', nav: 'Drill it', html: `<p>Rounds of 10 mix these question types: ${esc(kl.join(', '))}. Every option comes with its reason, and the answer stays on screen until you press Next.</p><div class="row"><button data-act="train" data-s="${id}">Drill this skill</button>${nx ? `<a class="btn" href="#biz-${nx.id}">Next lesson: ${esc(nx.name)}</a>` : ''}</div>`});
   main.innerHTML = `<section class="hero"><div class="wrap"><p class="kicker"><a href="#biz-home">The path</a> · Stage ${s.st + 1}${sg.name ? ': ' + esc(sg.name) : ''} · skill ${idx + 1} of ${SK.length}</p>
@@ -524,6 +543,7 @@ main.addEventListener('click', e => {
   if (a === 'pick') pick(+b.dataset.i);
   else if (a === 'check') check();
   else if (a === 'next') next();
+  else if (a === 'more') toggleMore(b);
   else if (a === 'train') { FC = null; startTrain(b.dataset.s); }
   else if (a === 'cards') startCards(b.dataset.d);
   else if (a === 'flip') flip();
@@ -548,6 +568,7 @@ document.addEventListener('keydown', e => {
   if (!GYM.on(ID) || e.metaKey || e.ctrlKey || e.altKey || $('#bdlg').open) return;
   const K = e.key;
   if (R && !R.done) {
+    if ((K === 'Enter' || K === ' ') && e.target.closest && e.target.closest('.mbtn')) return;
     if (/^[1-8]$/.test(K)) { e.preventDefault(); pick(+K - 1); }
     else if (/^[a-h]$/i.test(K) && !R.fb) { e.preventDefault(); pick(LT.indexOf(K.toUpperCase())); }
     else if (K === 'Enter' && !e.repeat) { e.preventDefault(); if (R.fb) next(); else check(); }
