@@ -9,7 +9,7 @@ Pass 1 has **16 skills in 2 stages**.
 - **Stage 1, how a business makes money:** the profit equation, what drives revenue, fixed and variable costs (and where they sit on a P&L), unit economics and breakeven, the value chain, and customers, competitors and market share.
 - **Stage 2, the classic case situations:** profit decline, revenue growth, cost cutting, pricing, market entry, new product launch, acquisitions, private equity due diligence, responding to a competitor, and big investment decisions.
 
-Pass 2 (planned) adds industry primers and business judgment.
+Pass 2 (planned) adds industry primers and business judgment. Ideas parked for later are in `../JOURNAL.md`.
 
 ## How it trains you
 
@@ -56,10 +56,35 @@ Pass 2 (planned) adds industry primers and business judgment.
 - **Interleaving:** rounds mix in two questions from skills you've already started.
 - **Misses** are kept until you get each one right twice.
 - **Sprint:** three minutes of mixed questions from the skills you've started, or from one stage. The clock stops while you read each explanation.
+- **Flashcards:** 148 cards in 5 decks:
+  - business terms (49), such as EBITDA, churn, take rate and multiple
+  - revenue equations for 29 types of business, from airlines and hotels to marketplaces and banks
+  - cost structures for 21 types of business, and what each means in a case
+  - formulas (30): breakeven, payback, lifetime value, CAGR, multiples, price-change maths
+  - frameworks (19), each with when to use it
+
+  You say the answer, flip the card, and mark Knew it or Not yet. A card counts as known after two Knew its in a row. Not yet cards come back later in the same session and first in the next one. Each deck also has a page listing every card.
+- **Cheat sheets:** one page for each of the 10 situations. Each has:
+  - the client's question
+  - the issue tree, taken from the lesson
+  - what to clarify, and the questions that find the answer
+  - typical recommendations
+  - the numbers to have ready
+  - traps
+
+  Read them in the app, or save them as PDFs. Each fits on one A4 or US Letter page, and `sheets/all.pdf` has all ten.
 
 ## Where progress lives
 
 Progress is saved in browser storage. When the page runs as a claude.ai artifact, it is also saved privately to your account. It uses the same storage path as Case math gym, under its own key, so the two can be merged later.
+
+## Files
+
+- `index.html`, `styles.css`, `app.js`: the page, its look (print styles included) and its logic.
+- `s1.js`, `s2.js`: Stage 1 and Stage 2 skills. `gen.js`: generated questions.
+- `sheets.js`: cheat sheet content. `sheets/`: the PDFs made from it.
+- `cards.js`: the flashcard decks.
+- `tools/make-pdfs.js`: remakes the PDFs from the app.
 
 ## Adding content
 
@@ -75,5 +100,9 @@ Skills live in `s1.js` (Stage 1) and `s2.js` (Stage 2). Each skill has these fie
 - `g`: generators from `gen.js` as `[name, options, weight]`
 
 Before shipping new content, check it: every option needs a reason, ids must be unique, and the right answer shouldn't stand out by its length.
+
+Flashcards live in `cards.js`. Each deck is `{id, name, short, prompt, cards}`, and each card is `[front, back, note?]`. A card's saved progress is keyed by its deck and its front, so renaming a front resets that card. Keep fronts unique within a deck.
+
+Cheat sheets live in `sheets.js`, one per Stage 2 skill: `{q, clarify, ask, rh?, recs: [[when, what]], nums: [[name, formula]], traps}`. The tree comes from the skill's lesson. After changing a sheet, run `node tools/make-pdfs.js` from this folder. It needs Playwright with Chromium, remakes every PDF, and reports any sheet that no longer fits on one page.
 
 All lesson and question text is original, written from standard case-interview knowledge.
